@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+if [ -n "${IPED_ZUPT_EXECUTABLE:-}" ]; then
+    case "$IPED_ZUPT_EXECUTABLE" in
+        /*) ;;
+        *) printf '%s\n' 'IPED_ZUPT_EXECUTABLE requires an absolute path' >&2; exit 2 ;;
+    esac
+    set -- "$@" --zupt "$IPED_ZUPT_EXECUTABLE"
+fi
+exec python3 "$base/case_export.py" "$@"

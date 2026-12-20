@@ -337,6 +337,11 @@ public class MenuClass extends JPopupMenu {
         createReport.addActionListener(menuListener);
         this.add(createReport);
 
+        JMenuItem zuptExport = ZuptReportExport.menuItem(App.get(), Messages::getString);
+        if (zuptExport != null) {
+            this.add(zuptExport);
+        }
+
     }
 
     public void addExportTreeMenuItems(JComponent menu) {
