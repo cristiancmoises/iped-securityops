@@ -1,123 +1,62 @@
-# IPED Digital Forensic Tool
+# IPED + Zupt | Security Ops
 
-> **Independent experimental fork: IPED + Zupt (Security Ops).**
-> Based on IPED 4.3.1, with the original project's Git history and GPL-3.0-or-later license preserved. This is not an official IPED release or an endorsement by its maintainers.
->
-> This fork adds an opt-in, offline export workflow for completed HTML reports, using Zupt hybrid encryption (ML-KEM-1024 + X25519), SHA-256 manifests and independent restore verification. Acquisition and original evidence formats are unchanged. The optional export requires a supported, isolated Linux runtime.
->
-> Development source only: the full native GNU Guix package and automatic inter-container export are not yet qualified. Use synthetic test data only until your own acceptance process is complete.
->
-> [Integration instructions (PT-BR)](tools/securityops/README.pt-BR.md) · [Validation and limitations (EN/PT-BR)](tools/securityops/VALIDATION.md) · [Original IPED project](https://github.com/sepinf-inc/IPED)
+**Experimental digital forensics fork with an optional post-quantum report export workflow.**
 
+[Português (Brasil)](README.pt-BR.md) · [Installation and configuration](docs/INSTALL.md) · [Validation and limitations](tools/securityops/VALIDATION.md) · [Original IPED documentation](docs/UPSTREAM-README.md)
 
-IPED is an open source software that can be used to process and analyze digital evidence, often seized at crime scenes by law enforcement or in a corporate investigation by private examiners.
+This independent fork builds on [IPED 4.3.1](https://github.com/sepinf-inc/IPED/tree/4.3.1), the open-source digital evidence processor and indexer developed by Brazilian Federal Police forensic specialists. The upstream commit history, attribution, license and third-party notices are preserved. This project is not an official IPED release or endorsed by its maintainers.
 
-## History
+## What is new?
 
-IPED - Digital Evidence Processor and Indexer (translated from Portuguese) is a tool implemented in java and originally and still developed by digital forensic experts from Brazilian Federal Police since 2012. Although it was always open source, only in 2019 its code was officially published.
+- **Optional Zupt export:** a context-menu action to seal a completed HTML report directory. Normal IPED analysis and report generation remain unchanged.
+- **Hybrid post-quantum encryption:** Zupt uses ML-KEM-1024 + X25519 and an authenticated archive format. The report export includes a SHA-256 manifest for independent restore verification.
+- **Fail-closed isolation:** the Linux launcher checks Bubblewrap before staging. If isolation is unavailable, the export refuses to run; it never falls back to unsandboxed execution.
+- **Evidence preservation:** no original acquisition formats are changed. Output must be new and outside the source report directory; symlinks and unsafe inputs are rejected.
+- **Signature detection:** additional structural detection for named Windows Recycle Bin index files (`$I` and Unicode INFO2), with synthetic positive and negative tests.
+- **Reproducibility:** ongoing work towards native GNU Guix packaging and an offline build. This source-only development branch is not a completed native package.
 
-Since the beginning, the goal of the tool was efficient data processing and stability. Some key characteristics of the tool are:
+## See the integration
 
-- Command line data processing for batch case creation
-- Multiplatform support, tested on Windows and Linux systems
-- Portable cases without installation, you can run them from removable drives
-- Integrated and intuitive analysis interface
-- High multithread performance and support for large cases: up to 400GB/h processing speed using modern hardware and 135 million items in a (multi) case as of 12/12/2019
+Screenshots captured from a working experimental IPED instance with synthetic data, in a controlled offline lab. In these tests, the Zupt worker was isolated and transfer was operator-mediated.
 
-Currently IPED uses the [Sleuthkit Library](https://github.com/sleuthkit/sleuthkit) only to decode disk images and file systems, so the same image formats are supported: RAW/DD, E01, ISO9660, AFF, VHD, VMDK. There is also support for EX01, VHDX, UDF(ISO), AD1 (AccessData) and UFDR (Cellebrite) formats.
+| IPED in the lab | Optional Zupt export |
+| --- | --- |
+| ![IPED displaying a synthetic forensic case](docs/screenshots/01-iped-caso-sintetico.png) | ![IPED context menu with Export completed report with Zupt selected](docs/screenshots/02-menu-exportar-zupt.png) |
+| Confirmation of report and recipient | Archive sealed |
+| ![IPED confirms report export and recipient key](docs/screenshots/03-confirmacao-zupt.png) | ![IPED reports the Zupt archive was sealed](docs/screenshots/04-arquivo-cifrado.png) |
 
-If you are new to the tool, please refer to the [Beginner's Start Guide](https://github.com/lfcnassif/IPED/wiki/Beginner's-Start-Guide).
+## Validation results
 
-## Building
+The controlled full-report pilot used Zupt 5.2.12 with VaptVupt level 7:
 
-To build from source, you need git, maven and Java JDK 11 + JavaFX (e.g. Liberica OpenJDK 11 Full JDK) installed. Set JAVA_HOME environment var to your java 11 installation folder, then run:
+| Metric | Observed result |
+| --- | ---: |
+| Report files | 1,158 |
+| Source report bytes | 278,733,767 (265.8 MiB) |
+| Encrypted archive bytes | 257,075,821 (245.2 MiB) |
+| Restored report files matching their SHA-256 manifest | 1,158 / 1,158 |
+| Original synthetic RAW/E01 hashes unchanged | 12 / 12 |
+| Synthetic signature-detection checks | 13 / 13 |
+
+Java 11-compatible GUI command smoke checks and an isolation-refusal regression also passed. The full report was exported and independently restored in the controlled lab; the published source does not yet include an automatic inter-container transport. These results are acceptance evidence, **not** a general compression benchmark or production qualification.
+
+## Get started
+
+Clone the full source history from any of the official fork mirrors:
+
+```sh
+git clone https://git.securityops.com.br/cristiancmoises/iped-securityops.git
+cd iped-securityops
 ```
-git clone https://github.com/sepinf-inc/IPED.git
-cd IPED
-mvn clean install
-```
-It will generate an snapshot version of IPED in target/release folder.
 
-<b>Attention:</b> the default master branch is the development one and is unstable. If you want to build a stable version, checkout some of the release tags after the clone step.
+See the [installation guide](docs/INSTALL.md) for the upstream-compatible source-build path, the optional export configuration, a synthetic-case workflow and restore verification. Read the known limits before running any test. The native Guix recipe, full offline build and production qualification remain under development; no prebuilt release is provided.
 
-On Linux you also must build The Sleuthkit and additional dependencies. Please refer to [Linux Section](https://github.com/sepinf-inc/IPED/wiki/Linux)
+## Project mirrors
 
-Contributions are very welcome! Before contributing please refer to [Contributing](https://github.com/lfcnassif/IPED/wiki/Contributing)
+- [Forgejo (canonical source)](https://git.securityops.com.br/cristiancmoises/iped-securityops)
+- [Codeberg](https://codeberg.org/berkeley/iped-securityops)
+- [GitHub](https://github.com/cristiancmoises/iped-securityops)
 
-## Features
+## License and attribution
 
-Some of IPED several features are listed below:
-
-- Supported hashes: md5, sha-1, sha-256, sha-512 and edonkey. PhotoDNA is also available **for law enforcement** (please contact iped at pf dot gov dot br)
-- Supported hash sets: NIST NSRL, NIST CAID, ProjectVIC, Interpol ICSE, standard CSV format
-- Fast hash deduplication 
-- Signature analysis
-- Categorization by file type and properties
-- Recursive container expansion of dozens of file formats
-- Embedded forensic/virtual disks expansion: supports splitted or single segment DD, E01, EX01, VHD, VHDX, VMDK (differential VMDKs are also supported) 
-- Image and video gallery for hundreds of formats
-- Georeferencing of GPS data, using Google Maps, Bing or OpenStreetMaps
-- Regex searches with optional script validation for credit cards, emails, urls, ip & mac addresses, money values, bitcoin, ethereum, monero, ripple wallets and more...
-- Embedded hex, unicode text, metadata and native viewers
-- File content and metadata indexing and fast searching, including unknown files and unallocated space
-- Efficient data carving engine (takes < 10% processing time) that scans much more than unallocated, with support for +40 file formats, including videos, extensible by scripting
-- Optical Character Recognition powered by tesseract 5
-- Encryption detection for known formats and using entropy test
-- Processing profiles: forensic, pedo (csam), triage, fastmode (preview) and blind (for automatic data extraction)
-- Detection for +70 languages
-- Named Entity Recognition (needs Stanford CoreNLP models to be downloaded)
-- Customizable filters based on any file metadata
-- Similar document search with configurable threshold
-- Similar image search, using internal or external image
-- Similar face recognition, optimized to run without GPU, with configurable threshold
-- Unified table timeline view and event filtering for timeline analysis
-- Powerful file grouping (clustering) based on ANY metadata
-- Support for multicases up to 135 million items
-- Extensible with javascript and python (including cpython extensions) scripts
-- External command line tools integration for file decoding
-- Browser history for IE, Edge, Firefox, Chrome and Safari
-- Custom parsers for Emule, Shareaza, Ares, WhatsApp, Skype, Telegram, Bittorrent, ActivitiesCache, and more...
-- Fast nudity detection for images and videos using random forests algorithm (thanks to its author @tc-wleite)
-- Nudity detection using Yahoo open-nsfw deeplearning model (needs keras and tensorflow)
-- Audio Transcription, local and remote implementations with Azure and Google Cloud services
-- Graph analysis for communications (calls, emails, instant messages...)
-- Stable processing with out-of-process file system decoding and file parsing
-- Resuming or restarting stopped or aborted processing (--continue/--restart options)
-- Web API for searching remote cases, get file metadata, raw content, decoded text, thumbnails and posting bookmarks
-- Creation of bookmarks/tags for interesting data
-- HTML, CSV reports and portable cases with tagged data
-
-## Screenshots
-
-Processing:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/bf29b44a-a924-4c65-845c-6282a4b91861)
-
-Analysis:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/5fca2b65-6763-4bc1-9284-604c8b325d54)
-
-Data Carving & Video Thumbnails:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/4d908fe5-6cb1-443b-96fa-d937fa1d2e2d)
-
-Regex Results:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/db34adc7-d7b9-4b56-8a35-99e095380d0b)
-
-Map:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/279b9280-3a72-484a-8aed-e4d015df196f)
-
-Communication links:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/8b164948-fa36-47b8-a249-f64547a36b28)
-
-Face search:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/d9b37060-afa4-4e9b-ae55-a9d8413ac43a)
-
-Audio Transcription:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/ebded2ad-f88d-43c8-9699-66e498c9939c)
-
-Timeline:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/011657e3-8ff2-4105-b3c2-116980772fc0)
-
-Time chart:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/81df1c18-361d-49f1-b755-36520437803a)
-
-Events correlation of 2 suspects actions and illegal activities:
-![image](https://github.com/sepinf-inc/IPED/assets/7276994/e1f47b15-ba89-4436-9291-7ec354ef2b57)
+GPL-3.0-or-later, as specified in [LICENSE.txt](LICENSE.txt), with the original additional permissions and [third-party notices](ThirdParty.txt). All original contributions and history remain attributed to the upstream authors. The Zupt integration is an independent experimental addition; Zupt is an optional external tool and remains governed by its own license. Only process data you are authorized to analyze, and maintain a separate forensic record of acquisition and custody.
