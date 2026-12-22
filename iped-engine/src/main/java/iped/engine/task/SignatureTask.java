@@ -22,6 +22,7 @@ import iped.data.IItem;
 import iped.engine.config.ConfigurationManager;
 import iped.engine.config.SignatureConfig;
 import iped.io.SeekableInputStream;
+import iped.parsers.misc.RecycleBinDetector;
 import iped.properties.MediaTypes;
 import iped.utils.IOUtil;
 import iped.utils.SimpleInputStreamFactory;
@@ -34,6 +35,8 @@ public class SignatureTask extends AbstractTask {
     private static Logger LOGGER = LoggerFactory.getLogger(SignatureTask.class);
 
     private static final String[] HFS_ATTR_SUFFIX = { ":DATA", ":DECOMP", ":RSRC" };
+
+    private static final Detector RECYCLE_BIN_DETECTOR = new RecycleBinDetector();
 
     private boolean processFileSignatures = true;
     private Detector detector;
@@ -72,7 +75,7 @@ public class SignatureTask extends AbstractTask {
                         // See https://github.com/sepinf-inc/IPED/issues/2356
                         setInputStreamFactory(tis, evidence);
 
-                        type = getDetector().detect(tis, metadata).getBaseType();
+                        type = detectSignature(getDetector(), tis, metadata);
 
                     } catch (IOException e) {
                         LOGGER.warn("{} Error detecting signature: {} ({} bytes)\t\t{}", //$NON-NLS-1$
@@ -125,6 +128,18 @@ public class SignatureTask extends AbstractTask {
             }
         }
         evidence.setMediaType(MediaTypes.getMediaTypeRegistry().normalize(type));
+    }
+
+    static MediaType detectSignature(Detector detector, TikaInputStream stream, Metadata metadata) throws IOException {
+        MediaType type = detector.detect(stream, metadata).getBaseType();
+        // Some structurally valid $I files are classified as text/plain by Tika's heuristic.
+        if (MediaType.OCTET_STREAM.equals(type) || MediaType.TEXT_PLAIN.equals(type)) {
+            MediaType recycleBin = RECYCLE_BIN_DETECTOR.detect(stream, metadata);
+            if (!MediaType.OCTET_STREAM.equals(recycleBin)) {
+                return recycleBin;
+            }
+        }
+        return type;
     }
 
     private void setInputStreamFactory(TikaInputStream tis, IItem item) {
