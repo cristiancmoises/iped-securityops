@@ -80,3 +80,25 @@ further investigation before release. Log4j 2.25.6 in this experiment
 was a verified binary overlay; it is not yet a reproducible source
 dependency change in this branch. The full Guix package remains
 unqualified.
+
+### Native preview stability follow-up
+
+The previous GUI harness exited immediately after selecting its synthetic
+marker. To separate native WebKit loading from the application lifecycle,
+a minimal JavaFX WebView loaded a local synthetic HTML fixture five times
+in each of five independent JVM processes, with JavaScript disabled.
+The DOM was checked after each load and the JavaFX stage was closed
+normally. All 25 loads and all five normal shutdowns completed.
+
+The integrated IPED candidate was then opened twice on the same isolated
+synthetic case. Each run located and selected the marker, stayed open
+for six seconds and dispatched the normal window-closing event. Both
+processes exited with status zero. The 12 original synthetic RAW/E01
+files still matched their SHA-256 manifest.
+
+This is a limited repeatability result, not proof that the native
+SIGSEGV is fixed. No application code, runtime isolation, or parser
+settings were changed for this experiment. The earlier crashes remain
+release blockers until their cause is understood and broader GUI and
+export tests pass. External parser runtime dependencies and the fully
+source-built JavaFX runtime also remain pending.
