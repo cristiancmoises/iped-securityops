@@ -49,3 +49,34 @@ have been resolved from this limited validation.
 
 Upstream Jackson release information:
 https://github.com/FasterXML/jackson/wiki/Jackson-Release-2.18.11
+
+## Integrated runtime follow-up
+
+A new isolated offline Linux runtime used the three source-built JARs
+listed above, Jackson 2.18.11 and the verified Apache Log4j LTS 2.25.6
+binary distribution. The remaining application modules were from the
+previous private test runtime, not rebuilt as part of this test.
+
+- The E01 case indexed 29 synthetic items, with zero parsing exceptions,
+  I/O read errors or timeouts. The synthetic marker was found in the
+  index. JVM class-loading logs confirmed use of all three rebuilt
+  modules and Log4j 2.25.6; no Log4j Core 2.17.1 classes were loaded during
+  indexing.
+- A new HTML report was created from a synthetic bookmark. Zupt 5.2.12
+  sealed and restored it; all 1,251 restored files matched the original
+  report SHA-256 manifest. All 12 original synthetic image files/segments
+  also matched their baseline SHA-256 hashes.
+- The graphical test initially failed with SIGSEGV in the native
+  JavaFX WebKit library (URLLoaderBase.twkDidFinishLoading). A fresh run
+  of the previous runtime also hit a native WebKit SIGSEGV after finding
+  the marker. The current candidate subsequently found the marker and
+  exited successfully in a fresh copy. This indicates an unresolved
+  intermittent graphical/native failure, not a verified regression
+  attributable solely to the new JSON/logging libraries.
+
+The successful report restoration was a command-line Zupt test, not
+the final isolated GUI export action. The native GUI failure requires
+further investigation before release. Log4j 2.25.6 in this experiment
+was a verified binary overlay; it is not yet a reproducible source
+dependency change in this branch. The full Guix package remains
+unqualified.
