@@ -49,6 +49,9 @@ do próprio fluxo, de procedência conhecida e dentro do limite de armazenamento
     python3 tools/securityops/case_export.py verify \
       --archive /saida/iped-caso.zupt --identity /chaves/destinatario.key
 
+Para fixar a versão do executável, informe `--zupt /caminho/para/zupt`
+tanto em `pack` quanto em `verify`.
+
 A verificação extrai em diretório temporário restrito e compara todos os
 caminhos, tamanhos e SHA-256; só então emite `verified`. A chave privada fica
 com o verificador. Mesmo num manifesto válido, autenticidade do original e
