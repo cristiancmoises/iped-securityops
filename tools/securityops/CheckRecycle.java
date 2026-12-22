@@ -13,7 +13,7 @@ public class CheckRecycle {
     static void check(String caseName, byte[] data, String name, String expected) throws Exception {
         var md = new Metadata();
         md.set(TikaCoreProperties.RESOURCE_NAME_KEY, name);
-        try (var in = org.apache.tika.io.TikaInputStream.get(data)) { 
+        try (var in = org.apache.tika.io.TikaInputStream.get(data)) {
         var actual = SignatureTask.detectSignature(new DefaultDetector(),in,md).toString();
         if (in.getPosition() != 0) throw new AssertionError("Consumed stream: " + caseName);
         boolean ok = expected == null ? !MODERN.equals(actual) && !LEGACY.equals(actual) : expected.equals(actual);
