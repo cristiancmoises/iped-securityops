@@ -1,5 +1,15 @@
 # IPED Digital Forensic Tool
 
+> **Independent experimental fork: IPED + Zupt (Security Ops).**
+> Based on IPED 4.3.1, with the original project's Git history and GPL-3.0-or-later license preserved. This is not an official IPED release or an endorsement by its maintainers.
+>
+> This fork adds an opt-in, offline export workflow for completed HTML reports, using Zupt hybrid encryption (ML-KEM-1024 + X25519), SHA-256 manifests and independent restore verification. Acquisition and original evidence formats are unchanged. The optional export requires a supported, isolated Linux runtime.
+>
+> Development source only: the full native GNU Guix package and automatic inter-container export are not yet qualified. Use synthetic test data only until your own acceptance process is complete.
+>
+> [Integration instructions (PT-BR)](tools/securityops/README.pt-BR.md) · [Validation and limitations (EN/PT-BR)](tools/securityops/VALIDATION.md) · [Original IPED project](https://github.com/sepinf-inc/IPED)
+
+
 IPED is an open source software that can be used to process and analyze digital evidence, often seized at crime scenes by law enforcement or in a corporate investigation by private examiners.
 
 ## History
