@@ -102,3 +102,31 @@ settings were changed for this experiment. The earlier crashes remain
 release blockers until their cause is understood and broader GUI and
 export tests pass. External parser runtime dependencies and the fully
 source-built JavaFX runtime also remain pending.
+
+## Declarative Log4j dependency follow-up
+
+The parent Maven POM now declares Log4j 2.25.6 for API, Core, Web and
+the SLF4J 1.x binding. This supersedes the temporary binary-only overlay
+described in the earlier runtime follow-up.
+
+The Apache distribution SHA-512 and individual JAR hashes were checked.
+All four JARs also matched Maven Central's published SHA-1 values.
+The four published module POMs differed from their embedded POMs only
+by the Gradle metadata comment. Six Log4j POMs and ten parent/BOM POMs
+were verified against published checksums and transferred to the
+isolated Maven repository with SHA-256 verification. This provides
+offline dependency resolution for the tested reactor; it is not yet
+a from-source Guix build of Log4j or the full dependency closure.
+
+In a fresh source tree without prior build outputs, disconnected from
+the network, Maven compiled the API, Utils and Parsers reactor and its
+70 test sources. Nine focused RawStringParserTest tests passed with
+no errors, failures or skips. The test classpath contained all four
+Log4j 2.25.6 JARs and Jackson Core, Databind and Annotations 2.18.11;
+no earlier Log4j JAR was present. The same reactor was packaged offline
+and the three generated application JARs matched the SHA-256 values
+recorded above. The test did not qualify the full application, all
+parser tests, dependency advisory scan, or final GUI export path.
+
+Upstream release information:
+https://logging.apache.org/log4j/2.x/download.html
