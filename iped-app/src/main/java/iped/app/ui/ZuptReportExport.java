@@ -70,15 +70,19 @@ final class ZuptReportExport {
                 "--source", report.toString(), "--recipient", key.toString(), "--output", dest.toString());
     }
 
-    static boolean runExport(List<String> args, Path output) throws IOException, InterruptedException {
+    enum ExportResult { SEALED, FAILED, ISOLATION_UNAVAILABLE }
+
+    static ExportResult runExport(List<String> args, Path output) throws IOException, InterruptedException {
         Process child = new ProcessBuilder(args)
                 .directory(Path.of(args.get(0)).getParent().toFile())
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .redirectError(ProcessBuilder.Redirect.DISCARD).start();
         try {
             child.getOutputStream().close();
-            return child.waitFor(390, TimeUnit.SECONDS) && child.exitValue() == 0
-                    && Files.isRegularFile(output, NO_LINKS);
+            if (!child.waitFor(390, TimeUnit.SECONDS)) return ExportResult.FAILED;
+            if (child.exitValue() == 4) return ExportResult.ISOLATION_UNAVAILABLE;
+            return child.exitValue() == 0 && Files.isRegularFile(output, NO_LINKS)
+                    ? ExportResult.SEALED : ExportResult.FAILED;
         } finally {
             if (child.isAlive()) {
                 child.destroyForcibly();
@@ -124,17 +128,17 @@ final class ZuptReportExport {
             return;
         }
         item.setEnabled(false);
-        new SwingWorker<Boolean, Void>() {
+        new SwingWorker<ExportResult, Void>() {
             @Override
-            protected Boolean doInBackground() throws IOException, InterruptedException {
+            protected ExportResult doInBackground() throws IOException, InterruptedException {
                 return runExport(args, output);
             }
 
             @Override
             protected void done() {
-                boolean sealed = false;
+                ExportResult result = ExportResult.FAILED;
                 try {
-                    sealed = get();
+                    result = get();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 } catch (java.util.concurrent.ExecutionException e) {
@@ -143,8 +147,11 @@ final class ZuptReportExport {
                     BUSY.set(false);
                     item.setEnabled(true);
                 }
-                JOptionPane.showMessageDialog(owner, text.apply(sealed ? "ZuptExport.Sealed" : "ZuptExport.Failed"),
-                        item.getText(), sealed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+                String key = "ZuptExport.Failed";
+                if (result == ExportResult.SEALED) key = "ZuptExport.Sealed";
+                if (result == ExportResult.ISOLATION_UNAVAILABLE) key = "ZuptExport.IsolationUnavailable";
+                JOptionPane.showMessageDialog(owner, text.apply(key), item.getText(),
+                        result == ExportResult.SEALED ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
             }
         }.execute();
     }

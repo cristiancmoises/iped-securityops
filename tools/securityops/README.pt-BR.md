@@ -35,6 +35,11 @@ arquivos, não arquiva diretórios vazios e recusa links.
       --producer iped --source /caso-sintetico/exportado \
       --output /saida/iped-caso.zupt --recipient /chaves/destinatario.pub
 
+Antes de copiar o relatório, o exportador testa se o Bubblewrap consegue
+criar o isolamento. Se não conseguir, a interface informa o motivo e o
+comando sai com código 4, sem criar um arquivo. A exportação não roda
+fora do isolamento.
+
 A resposta `sealed` identifica a cópia cifrada, mas **não confirma uma
 restauração**. Valide a chave pública por um canal independente antes de
 embalar. O exportador calcula o manifesto dos arquivos e mantém esse

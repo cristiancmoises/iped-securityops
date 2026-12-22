@@ -9,4 +9,5 @@ if [ -n "${IPED_ZUPT_EXECUTABLE:-}" ]; then
     esac
     set -- "$@" --zupt "$IPED_ZUPT_EXECUTABLE"
 fi
-exec python3 "$base/case_export.py" "$@"
+# IPED may export PYTHONHOME/PYTHONPATH for JEP, not for this interpreter.
+exec python3 -E "$base/case_export.py" "$@"

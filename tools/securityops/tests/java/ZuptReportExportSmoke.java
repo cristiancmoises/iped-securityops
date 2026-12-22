@@ -59,10 +59,16 @@ class ZuptReportExportSmoke {
             throw new AssertionError("Configured menu not available");
         }
         System.out.println("IPED_ZUPT_MENU_INPUTS_PASS");
+        Path blocked = root.resolve("blocked.zupt");
+        if (ZuptReportExport.runExport(List.of("/bin/sh", "-c", "exit 4"), blocked)
+                != ZuptReportExport.ExportResult.ISOLATION_UNAVAILABLE || Files.exists(blocked)) {
+            throw new AssertionError("Missing isolation-specific failure");
+        }
+        System.out.println("IPED_ZUPT_ISOLATION_FAILURE_PASS");
         if (args.length == 4) {
             Path archive = root.resolve("synthetic-ip ed.zupt");
             List<String> real = ZuptReportExport.command(launcher, Path.of(args[2]), Path.of(args[3]), archive);
-            if (!ZuptReportExport.runExport(real, archive)) throw new AssertionError("Zupt export failed");
+            if (ZuptReportExport.runExport(real, archive) != ZuptReportExport.ExportResult.SEALED) throw new AssertionError("Zupt export failed");
             if (!Files.isRegularFile(archive)) throw new AssertionError("Missing archive");
             System.out.println("IPED_ZUPT_REAL_EXPORT_PASS");
         }

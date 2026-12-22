@@ -82,7 +82,12 @@ def signature(s):
     return s.st_dev, s.st_ino, s.st_mode, s.st_nlink, s.st_size, s.st_mtime_ns, s.st_ctime_ns
 
 
-def sandbox(program, args, binds=(), work=None):
+class IsolationUnavailable(ValueError):
+    pass
+
+
+def sandbox(program, args, binds=(), work=None, *, probe=False):
+    operation = "probe" if probe else args[0]
     bwrap = shutil.which("bwrap")
     if not bwrap:
         raise ValueError("Bubblewrap is required; refusing to run outside isolation")
@@ -94,19 +99,29 @@ def sandbox(program, args, binds=(), work=None):
             cmd += ["--ro-bind", p, p]
     executable = Path(program).resolve(strict=True)
     if not executable.is_relative_to("/gnu/store") and not executable.is_relative_to("/usr"):
-        cmd += ["--ro-bind", os.fspath(executable), "/zupt"]
-        executable = Path("/zupt")
+        cmd += ["--ro-bind", os.fspath(executable), "/export-tool"]
+        executable = Path("/export-tool")
     for src, target in binds:
         cmd += ["--ro-bind", os.fspath(src), target]
     if work is not None:
         cmd += ["--bind", os.fspath(work), "/work", "--chdir", "/work"]
     result = subprocess.run(
         cmd + [os.fspath(executable), *args],
-        check=False, capture_output=True, timeout=180, text=True, errors="replace",
+        check=False, capture_output=True, timeout=10 if probe else 180, text=True, errors="replace",
     )
     if result.returncode:
-        raise ValueError(f"isolated Zupt {args[0]} failed (exit {result.returncode})")
+        raise ValueError(f"isolated Zupt {operation} failed (exit {result.returncode})")
     return result.stdout
+
+
+def require_isolation():
+    try:
+        probe = shutil.which("true")
+        if not probe:
+            raise ValueError("isolation probe missing")
+        sandbox(probe, [], probe=True)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise IsolationUnavailable("Bubblewrap isolation unavailable; export cancelled") from exc
 
 
 def hybrid(info):
@@ -138,6 +153,7 @@ def pack(args):
             or output.suffix != ".zupt" or output.is_relative_to(source)
             or os.path.lexists(output)):
         raise ValueError("use an external recipient key and a new .zupt path outside the source")
+    require_isolation()
     if shutil.disk_usage(output.parent).free < 3 * LIMIT:
         raise ValueError("insufficient space for safe staging")
     with tempfile.TemporaryDirectory(prefix=".securityops-export-", dir=output.parent) as name:
@@ -216,6 +232,9 @@ def main():
         if not args.zupt:
             raise ValueError("Zupt not found")
         print(json.dumps(pack(args) if args.command == "pack" else verify(args), sort_keys=True))
+    except IsolationUnavailable as exc:
+        print(f"case-export: {exc}", file=sys.stderr)
+        return 4
     except (ValueError, OSError, subprocess.SubprocessError, AttributeError) as exc:
         print(f"case-export: {exc}", file=sys.stderr)
         return 1
