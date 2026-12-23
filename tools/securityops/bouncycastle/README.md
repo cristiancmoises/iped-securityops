@@ -53,10 +53,11 @@ the four 1.87 modules, with the old provider family excluded.
 All 12 source synthetic evidence hashes remained intact; the CT
 had approximately 3.7 GiB free.
 
-The patch is checked against the current source tree but is staged
-as a separate candidate because the Maven POM still references the
-older PKIX coordinate and transitive provider family. Full Maven
-dependency alignment (including PDF/Tika and mail), all-parser
-runtime/GUI/Zupt integration, source-only BouncyCastle build, and
-Guix build remain pending. No change to production runtime,
-cryptography settings or original evidence; no binary release.
+The patch is retained as a historical candidate reference; the
+validation branch now incorporates it together with the coordinated
+Maven POM change. See [the Maven consumer graph results](../../../docs/JACKSON-VALIDATION.md)
+for the offline Linux laboratory build, focused tests, graph limitations
+and explicit unresolved engine dependencies. Full source-only
+BouncyCastle build and Guix qualification remain pending. No change to
+production runtime, cryptography settings or original evidence;
+no binary release.

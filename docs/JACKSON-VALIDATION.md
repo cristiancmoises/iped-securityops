@@ -795,3 +795,50 @@ complete Maven/Guix dependency resolution, all parsers, real S3
 services, or production readiness. The experimental POM alignment,
 source-only closure, PhotoDNA licensing and the fail-closed GUI
 export sandbox remain pending. No production install or release.
+
+### Maven consumer graph (23 December 2026)
+
+The candidate POMs now manage the tested BC 1.87 jdk18on family,
+OkHttp JVM 5.1.0 / Okio JVM 3.15.0 / Kotlin 2.2.0, Commons Compress
+1.28.0 / Codec 1.19.0 / IO 2.20.0 / Lang3 3.18.0, Snappy 1.1.10.7
+and Guava 33.8.0-jre. MinIO is pinned to 8.6.0, with its
+multiplatform OkHttp marker excluded and the JVM implementation declared.
+Legacy BC transitive dependencies from Tika, ICEpdf and Neo4j are excluded;
+the parser explicitly uses the coherent jdk18on family. The CertificateParser
+bounded explicit OtherName decoder change is applied together with these
+POMs, not against the old API.
+
+In a fresh source tree with no copied targets and a separate Maven repository,
+in the network-disabled CT167, the Linux laboratory variant (previously
+qualified Tika/Telegram and viewer compatibility artifacts) passed:
+
+- Dependency tree for all 16 reactor projects, including engine, geo and app;
+  no jdk15on BC, old OkHttp/Okio artifacts or Kotlin stdlib-common entries.
+- Six-project offline Maven package: 432 parser sources and 72 test sources
+  compiled from scratch. Nine focused RawStringParser tests passed.
+- Six synthetic certificate cases (DER, PEM, PKCS7, ordinary and nested
+  OtherName), CMS verification, HMAC and public EIP55 vector passed using
+  the newly built parser JAR; JVM class load confirmed its exact origin.
+- Engine compile reached 13 successful reactor projects. The engine remains
+  blocked by missing PhotoDNA API, Microsoft speech SDK and Google cloud
+  speech SDK. The latter two are external provided APIs, not part of the
+  offline candidate qualification. The full tree also warns of unavailable
+  GeoTools 19.2 artifacts. A successful dependency tree is not a successful
+  build: missing metadata limits the resolved graph. No PhotoDNA workaround
+  or restricted binary was introduced.
+
+Maven output hashes from the fresh package run:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| iped-api | `0f345979fc7b9aefcd5dd6c274e1059b007ac37755dd1983ccf40bb226948efb` |
+| iped-utils | `e260f21adfacb44e9cc5418535ce8c3eca759dfe1e9fe7a15b499c873a820473` |
+| iped-parsers-impl | `f818468952171187832cf499e7b21b70f6e018f660c6d5634ad32de4343358c6` |
+
+All 12 original synthetic evidence files again matched the SHA-256 manifest.
+
+These are candidate outputs, not a repeat-build proof or Guix substitute.
+The previously validated runtime did use source-built MinIO, whereas Maven
+resolution used verified upstream JAR/POM inputs. Full source-only closure,
+license clearance, full native package and final integrated GUI / Zupt
+acceptance remain open. Neither the default branch nor a release is promoted.

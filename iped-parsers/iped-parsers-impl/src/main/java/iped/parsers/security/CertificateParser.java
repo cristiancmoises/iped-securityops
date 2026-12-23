@@ -242,10 +242,16 @@ public class CertificateParser extends AbstractParser {
                     ASN1Sequence altNameSeq = getAltnameSequence(altNameBytes);
                     final ASN1TaggedObject obj = (ASN1TaggedObject) altNameSeq.getObjectAt(1);
                     if (obj != null) {
-                        ASN1Primitive prim = obj.getObject();
-                        // can be tagged one more time
-                        if (prim instanceof ASN1TaggedObject) {
-                            prim = ASN1TaggedObject.getInstance(((ASN1TaggedObject) prim)).getObject();
+                        // OtherName is an open type with an explicit context tag 0.
+                        // JDK certificate providers may add an additional wrapper.
+                        // Bound unwrapping and only accept the expected context tag.
+                        ASN1Primitive prim = obj;
+                        for (int depth = 0; depth < 3 && prim instanceof ASN1TaggedObject; depth++) {
+                            ASN1TaggedObject tagged = (ASN1TaggedObject) prim;
+                            if (!tagged.hasContextTag(0) || !tagged.isExplicit()) {
+                                break;
+                            }
+                            prim = tagged.getExplicitBaseObject().toASN1Primitive();
                         }
 
                         if (prim instanceof ASN1OctetString) {
@@ -260,9 +266,11 @@ public class CertificateParser extends AbstractParser {
                 }
               }
             }
-            altNamesStrs.add(NOALTNAMES);
         } catch (IOException | CertificateParsingException e) {
             // ignore error.
+        }
+        if (altNamesStrs.isEmpty()) {
+            altNamesStrs.add(NOALTNAMES);
         }
         return altNamesStrs;
     }
