@@ -693,3 +693,16 @@ in this CT. CT167 ended with 3.8 GiB free, so no further large
 runtime copies were initiated. PhotoDNA redistribution permission
 and the complete declarative build remain unresolved. No binary
 release, main-branch change or laptop installation.
+
+### Declarative JDBC package candidates (2026-12-23)
+
+The experimental Guix recipes and reusable offline build script
+are in [tools/securityops/guix-jdbc](../tools/securityops/guix-jdbc/README.md).
+Two independent script executions in CT167 reproduced both
+previously integrated JAR hashes, and H2/SQLite pool smoke tests
+passed with the strict reflection whitelist. All 12 original
+evidence hashes remained intact. Two Guix derivation evaluations
+matched; there was no Guix package build. The recipe still uses
+explicit checksum-pinned bootstrap compiler JARs, so a complete
+source-only dependency closure and actual isolated Guix build
+remain pending.
