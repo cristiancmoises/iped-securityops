@@ -26,3 +26,18 @@ uncaught JavaFX exception occurs. Confirm actual class loading via
 
 See [validation notes](../../../docs/JACKSON-VALIDATION.md) for the
 controlled laboratory results and remaining limitations.
+
+## Guix source origin
+
+The companion `guix-source.scm` evaluates to the pinned source origin
+with the patch applied within the archive's `openjfx` directory.
+Evaluate the derivation without building or installing anything:
+
+```sh
+guix build -d -f tools/securityops/javafx/guix-source.scm --no-substitutes
+```
+
+This is a source-origin expression, not a package ready to install.
+The complete source repack and JavaFX build still need to be carried out
+and tested in an isolated build environment, including the native
+WebKit and other JavaFX modules.

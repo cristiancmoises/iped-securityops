@@ -315,3 +315,36 @@ fix. It does not establish that the distinct intermittent native
 WebKit crash is fixed. The complete upstream JFXPanel changes,
 native JavaFX/Guix package build and broader regression suite remain
 pending. The lab class overlay is not a production installation.
+
+### Source-built WebKit integration and declarative Guix origin
+
+The source-built WebKit library retained from the earlier isolated
+native build was transferred into the offline CT with SHA-256
+9ae90a11c667f5decc19dcfc1389c1b50692a13031658e2f660bf8ba5e68dbca.
+This is distinct from the existing vendor library (SHA-256
+d2f7b98c19bc4d4bdfeba4d5367b36fb42d104df10c94fed3d05c64db7b1ce67).
+The original library was retained. Dynamic dependency inspection found
+no missing libraries in the configured test environment.
+
+Five fresh WebView processes each loaded the inert local HTML fixture
+five times with JavaScript disabled and closed normally (25 successful
+DOM checks, five exit 0). JVM native load logs confirmed the
+source-built WebKit library in every process.
+
+Three further fresh IPED GUI processes used the Guava/Jackson/Log4j
+candidate, the tested GlassScene guard and this source-built WebKit
+library. Each selected the synthetic marker and closed normally with
+exit 0; no fatal JVM log or sceneState shutdown exception occurred.
+Class and native library logs confirmed both candidate components were
+loaded in all three runs. The 12 source hashes remained unchanged.
+These limited runs do not prove the earlier intermittent crash has
+been eliminated. The CT remained unprivileged and loopback-only.
+
+A declarative source origin in `tools/securityops/javafx/guix-source.scm`
+now pins the verified full Liberica source archive and the tested
+GlassScene patch, with patch flags targeting the `openjfx` subtree.
+Two Guix derivation-only evaluations returned the same derivation and
+its inputs referenced the intended patch. The full source repack,
+JavaFX build, Guix package closure and GUI-mediated Zupt export remain
+unqualified. No package installation or public binary distribution was
+performed.
