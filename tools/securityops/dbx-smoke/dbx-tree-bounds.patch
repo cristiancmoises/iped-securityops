@@ -1,0 +1,98 @@
+--- a/src/main/java/net/sf/oereader/OETree.java
++++ b/src/main/java/net/sf/oereader/OETree.java
+@@ -63,12 +63,14 @@
+ 	 */
+ 	public OETree(OEData data, int i) {
+ 		this.data = data;
++		checkRange(data, i, 24);
+ 		marker = toInt4(data, i);
+ 		child = toInt4(data, i + 8);
+ 		parent = toInt4(data, i + 12);
+ 		nodeId = data.get(i + 16) & 0xff;
+ 		bodyentries = data.get(i + 17) & 0xff;
+ 		childvalues = toInt4(data, i + 20);
++		checkRange(data, i, 24L + 12L * bodyentries);
+ 
+ 		value = new int[bodyentries];
+ 		childp = new int[bodyentries];
+@@ -80,6 +82,12 @@
+ 		}
+ 	}
+ 	
++	private static void checkRange(OEData data, int offset, long bytes) {
++		if (offset <= 0 || bytes < 0 || (long) offset + bytes > data.length
++				|| (long) offset + bytes > (long) Integer.MAX_VALUE + 1)
++			throw new IllegalArgumentException("DBX tree extent outside file");
++	}
++
+ 	public int getBodyentries(){
+ 		return this.bodyentries;
+ 	}
+--- a/src/main/java/net/sf/oereader/OEReader.java
++++ b/src/main/java/net/sf/oereader/OEReader.java
+@@ -3,6 +3,8 @@
+ import java.io.File;
+ import java.io.IOException;
+ import java.util.ArrayList;
++import java.util.ArrayDeque;
++import java.util.HashSet;
+ 
+ /**
+  * Main class used to read data from a .dbx Outlook Express file.
+@@ -104,19 +106,33 @@
+ 			previous.close();
+ 	}
+ 
+-	private ArrayList<OEMessageInfo> tree_Messages(OEData data, OETree t) {
+-		if (t == null)
+-			return new ArrayList<OEMessageInfo>();
+-
+-		ArrayList<OEMessageInfo> ret = new ArrayList<OEMessageInfo>(t.getBodyentries());
+-		for (int i = 0; i < t.getBodyentries(); i++)
+-			ret.add(new OEMessageInfo(data, t.value[i]));
+-
+-		ret.addAll(tree_Messages(data, t.getDChild()));
+-
+-		for (int i = 0; i < t.getBodyentries(); i++)
+-			ret.addAll(tree_Messages(data, t.getBChildren(i)));
+-
++	// Explicit limits keep corrupt trees from exhausting parser resources.
++	private static final int MAX_TREE_NODES = 200000;
++	private static final int MAX_TREE_MESSAGES = 1000000;
++
++	private ArrayList<OEMessageInfo> tree_Messages(OEData data, int root) {
++		ArrayList<OEMessageInfo> ret = new ArrayList<>();
++		ArrayDeque<Integer> pending = new ArrayDeque<>();
++		HashSet<Integer> visited = new HashSet<>();
++		pending.push(root);
++		while (!pending.isEmpty()) {
++			int pointer = pending.pop();
++			if (!visited.add(pointer) || visited.size() > MAX_TREE_NODES)
++				throw new IllegalArgumentException("Invalid or oversized DBX tree");
++			OETree t = new OETree(data, pointer);
++			if ((long) ret.size() + t.getBodyentries() > MAX_TREE_MESSAGES)
++				throw new IllegalArgumentException("DBX tree message limit exceeded");
++			for (int i = 0; i < t.getBodyentries(); i++)
++				ret.add(new OEMessageInfo(data, t.value[i]));
++			// Prior order: node entries, default child, then body children.
++			for (int i = t.getBodyentries() - 1; i >= 0; i--)
++				if (t.childp[i] != 0)
++					pending.push(t.childp[i]);
++			if (t.child != 0)
++				pending.push(t.child);
++			if ((long) pending.size() + visited.size() > MAX_TREE_NODES)
++				throw new IllegalArgumentException("DBX tree node limit exceeded");
++		}
+ 		return ret;
+ 	}
+ 
+@@ -134,8 +150,7 @@
+ 		if (header.rootnodeEntries < 1)
+ 			return null;
+ 
+-		OETree tree = new OETree(data, header.rootnode);
+-		ArrayList<OEMessageInfo> messages = tree_Messages(data, tree);
++		ArrayList<OEMessageInfo> messages = tree_Messages(data, header.rootnode);
+ 
+ 		return messages;
+ 	}

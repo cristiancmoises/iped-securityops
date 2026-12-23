@@ -178,3 +178,41 @@ also passed. Two independent offline builds produced the same JAR SHA-256:
 
 This scoped direct regression does not prove the full-index behavior for
 the latest patch, the message-size limit at its boundary, or tree bounds.
+
+The segment-patched plugin also passed a full-index run (eight indexed items,
+four expected malformed-header parsing exceptions, one synthetic embedded
+mail and six unchanged input hashes). The Lucene verifier exited 0.
+
+## Tree extent admission and iterative traversal
+
+Apply `dbx-tree-bounds.patch` after the preceding three patches. Validate
+the fixed node header and variable entry extent before the legacy clamping
+reader can interpret out-of-range offsets. Replace recursive collection
+with iterative traversal, preserve the existing visit order, reject
+repeated node pointers, and enforce explicit budgets of 200,000 nodes
+and 1,000,000 messages. These are defensive policy limits, not a statement
+of complete DBX format coverage.
+
+Using only newly generated synthetic fixtures:
+
+```sh
+python3 generate_tree_fixtures.py /path/to/synthetic/positive.dbx /path/to/new/tree
+javac --release 17 -cp /path/to/patched-plugin.jar -d /path/to/test-classes VerifyDbxTree.java
+java -Xmx128m -cp /path/to/test-classes:/path/to/patched-plugin.jar VerifyDbxTree /path/to/new/tree /path/to/test-classes
+```
+
+The old implementation failed the invalid-node assertion. The patched
+implementation preserved valid one- and two-node traversal and rejected
+invalid offsets, truncated header/body extents and a repeated child
+pointer. All five synthetic fixture hashes remained unchanged.
+Two offline Java builds produced identical plugin JARs:
+
+`eaec3c1a211d2e18501dc08f552f6414aa14c1150225606bef16c1f068ba10a9`
+
+The earlier metadata and segment bounds tests passed with the new
+JAR, and the separate full-index test again indexed eight items with
+exactly four expected malformed-header exceptions and one embedded mail.
+All six indexed input hashes matched. No real evidence was used.
+This is scoped regression evidence, not a native Guix or complete parser
+qualification. Indexed-object metadata, full-size budget boundaries and
+deleted-message extraction remain outside this test.
