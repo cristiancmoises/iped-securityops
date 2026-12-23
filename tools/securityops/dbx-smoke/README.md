@@ -99,8 +99,19 @@ twice offline in CT167; both resulting JARs had SHA-256:
 
 `beefe70f719174427318ab5b838512dce74dda8528b128fcf8397abcd2805c16`
 
-This is direct parser qualification, not a new full IPED index or Guix
-package qualification. Noncanonical magic fields, corrupt tree/segment
+A subsequent offline CT167 full-index test used a private runtime overlay:
+both revised wrapper classes matched the compiled bytes, with the hardened
+plugin SHA-256 above and the isolated profile pointing only at that plugin.
+The six fixtures were read-only; processing completed with eight indexed items
+(one directory, six containers and exactly one embedded synthetic message).
+Each of the four malformed inputs generated exactly one explicit DBX header
+parsing exception; no additional parsing exceptions were observed.
+The Lucene verifier found both valid DBX MIME types, exactly one embedded
+message with the expected title and body marker, and no extra mail children.
+All six original input hashes matched and the processing/verifier exited 0.
+
+This is scoped full-index qualification, not full format, native Guix package
+or production qualification. Noncanonical magic fields, corrupt tree/segment
 pointers, unterminated metadata strings and resource budgets still require
 separate tests. Deleted extraction remains disabled; no plugin binary is
 published and no real evidence was used.
