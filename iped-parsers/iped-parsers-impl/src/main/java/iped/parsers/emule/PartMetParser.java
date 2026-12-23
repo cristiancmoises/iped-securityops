@@ -124,7 +124,7 @@ public class PartMetParser extends AbstractParser {
             // normalization to use same property name of other p2p parsers
             bme.registerPropertyNameMapping(KnownMetEntry.class, "hash", "ed2k");
             bme.registerTransformationMapping(KnownMetEntry.class, ExtraProperties.LINKED_ITEMS, "edonkey:${hash}");
-            bme.registerTransformationMapping(KnownMetEntry.class, ExtraProperties.SHARED_HASHES, "${sent != null && sent ? hash : null}");
+            registerConditionalMetadata(bme);
             bme.registerTransformationMapping(KnownMetEntry.class, BasicProps.NAME, "Part-Entry-[${name}].met");
             bme.extractEmbedded(0, context, metadata, handler, e);
         }
@@ -192,5 +192,9 @@ public class PartMetParser extends AbstractParser {
 
     private String toFormatStr(NumberFormat nf, long v) {
         return v == -1 ? "-" : nf.format(v);
+    }
+    static void registerConditionalMetadata(BeanMetadataExtraction bme) {
+        bme.registerComputedMetadata(KnownMetEntry.class, ExtraProperties.SHARED_HASHES,
+                entry -> Boolean.TRUE.equals(entry.getSent()) ? entry.getHash() : null);
     }
 }

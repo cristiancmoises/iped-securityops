@@ -1,36 +1,46 @@
-# Bean metadata expression isolation
+# Bean metadata template isolation
 
-The bean metadata mapper now uses read-only Spring data binding instead
-of a general evaluation context. Built-in property and conditional
-expressions retain their behavior, but unrestricted type references,
-constructor calls and arbitrary method expressions are intentionally not
-supported. A parser can register a typed metadata callback for trusted
-code instead. The Shareaza album association uses a typed callback and
-formats the escaped evidence path as literal data. Replacement occurs in
-one pass: inserted values are not interpreted as new placeholders.
+The bean metadata mapper now substitutes direct scalar JavaBean properties
+in literal templates, in one pass. It no longer uses Spring Expression
+Language (SpEL). The four built-in conditional transformations in Ares,
+PartMet and Shareaza use typed callbacks, with the original null/boolean
+and MD5/SHA-1 fallback behavior. The escaped evidence path in Shareaza
+album associations remains literal data.
 
-Run this synthetic check with an offline candidate parser JAR and its
-runtime dependencies (Java 17):
+For plugin developers, `registerTransformationMapping` still accepts
+literal strings and direct `${property}` placeholders. Arbitrary
+expressions, arithmetic, navigation and method/type references are no
+longer evaluated; unresolved placeholders remain literal. Use
+`registerComputedMetadata` for trusted conditional calculations. This is
+an intentional narrowing of the old expression API.
+
+Run the synthetic check against a candidate JAR with its runtime
+dependencies, excluding old Spring JARs (Java 17 was used in this lab):
 
 ```sh
-javac -encoding UTF-8 -cp "/path/to/candidate/lib/*" -d /path/to/test-classes BeanExpressionSmoke.java
-java -cp "/path/to/test-classes:/path/to/candidate/lib/*" iped.parsers.shareaza.BeanExpressionSmoke
+javac -encoding UTF-8 -cp "/path/to/new-parser.jar:/path/to/spring-free-libs/*" -d /path/to/test-classes BeanExpressionSmoke.java
+java -cp "/path/to/test-classes:/path/to/new-parser.jar:/path/to/spring-free-libs/*" iped.parsers.shareaza.BeanExpressionSmoke
 ```
 
-Validated 2026-12-23 with the modified classes in CT167: ordinary
-and conditional metadata, null handling, a literal placeholder in a
-property, rejected unrestricted type evaluation, a malformed placeholder
-preserved literally, synthetic album indexes/path and actual
-`extractEmbedded` callback values/title. No real evidence is used.
+The 2026-12-23 CT167 synthetic test covers null and scalar metadata,
+literal placeholders, rejected arithmetic/type/property traversal,
+malformed templates, album indexes/path, computed metadata titles and
+the actual conditional registration in all three affected parsers.
+It uses fabricated beans and hashes, not evidence from real people.
 
-The Spring Expression library itself is still the pinned 5.3.39.
-This change narrows evaluation capability in this application path;
-it is not a declaration that all dependency advisories are remediated.
-Full P2P parser format regression and the eventual dependency upgrade
-remain separate acceptance steps.
+The former direct Spring Expression 5.3.39 dependency was removed from
+the parser POM. The previous read-only context was not a complete
+dependency fix; the subsequent official [Spring advisories](https://spring.io/security/cve-2026-41852/)
+include risks even in restricted evaluation contexts. Removal of this
+application path does not establish that the assembled app and every
+transitive dependency are free of Spring or all advisories. Complete
+P2P file-format, index, GUI and native Guix validation remain necessary.
 
-The six-module offline Maven reactor passed and 9 targeted
-RawStringParser tests passed without failure or skip. The parser JAR
-SHA-256 was `4b4e49af9390156b0faf155ec0c52b44ee0686bbefccaa98a4c73155f221da90`.
-The same synthetic check passed again using the Maven-produced JAR
-(not a class override).
+After migrating the conditional registrations, all six modules built
+offline with the existing laboratory Tika and Telegram pins, and the nine
+targeted RawStringParser tests passed (zero failures, errors or skips).
+The same synthetic test passed against the Maven-produced JAR without
+old Spring JARs or patched-class overrides. Inspection of all 587 class
+files found no constant-pool references to `org/springframework/`.
+Parser JAR SHA-256:
+`c11199613f18f67f54fd244c826e1464224bacf1f1c5b47eb675ffb9b6d45bc0`.

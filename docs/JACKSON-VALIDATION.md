@@ -1065,3 +1065,22 @@ against the source-built parser JAR. See
 Spring Expression 5.3.39 remains a dependency, so this defense-in-depth
 change is not a full dependency-advisory closure or production-readiness
 claim.
+
+### 2026-12-23: remove SpEL from bean metadata mapping
+
+The follow-up replaces the direct Spring Expression dependency with
+literal scalar-property templates and typed conditional registrations.
+Ares, PartMet and Shareaza synthetic metadata captured from the real
+callbacks preserved the shared/sent conditions, null handling, MD5/SHA-1
+fallback and linked-hash behavior. Arbitrary expressions and property
+traversal remain literal, including evidence values containing template
+syntax. The compatibility API still accepts direct property placeholders;
+plugin-specific conditional expressions must migrate to trusted callbacks.
+
+Six modules and nine targeted tests passed offline. The synthetic test
+passed against the Maven-built parser without Spring JARs; inspection of
+all 587 class entries found no Spring class references. See
+[reproduction and limitations](../tools/securityops/bean-expression-smoke/README.md).
+This supersedes the earlier read-only SpEL approach, but does not yet
+qualify the assembled application, transitive runtime dependencies, full
+file-format regressions, GUI or Guix build.

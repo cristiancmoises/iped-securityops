@@ -31,10 +31,6 @@ import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.parser.ParseContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.expression.EvaluationContext;
-import org.springframework.expression.ExpressionParser;
-import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.SimpleEvaluationContext;
 import org.xml.sax.ContentHandler;
 
 import iped.data.ICaseData;
@@ -56,7 +52,6 @@ public class BeanMetadataExtraction {
     TimeZone identifiedTimeZone = null;
 
     private static final Pattern QUERY_VARIABLE = Pattern.compile("\\$\\{([^{}]*)\\}");
-    ExpressionParser elparser;
 
     ArrayList<Class> beanClassesToExtract = new ArrayList<Class>();
     HashMap<Class, List<String>> excludeProperties = new HashMap<Class, List<String>>();
@@ -95,7 +90,6 @@ public class BeanMetadataExtraction {
         this.prefix = prefix;
         this.mimeType = mimeType;
         this.nameProperty = "name";
-        elparser = new SpelExpressionParser();
     }
 
     public void addPropertyExclusion(Class c, String propName) {
@@ -332,20 +326,35 @@ public class BeanMetadataExtraction {
     }
 
     private String parseQuery(String template, Object value) {
-        // Read-only bean data binding: no Java type references, constructors,
-        // bean references or general method execution.
-        EvaluationContext context = SimpleEvaluationContext.forReadOnlyDataBinding()
-                .withRootObject(value).build();
+        // Templates substitute only direct scalar JavaBean properties; no expression
+        // language, traversal, methods, or recursive interpretation of evidence values.
+        Map<String, PropertyDescriptor> properties = new HashMap<>();
+        try {
+            for (PropertyDescriptor property : Introspector.getBeanInfo(value.getClass(), Object.class).getPropertyDescriptors()) {
+                if (property.getReadMethod() != null && !"class".equals(property.getName())) {
+                    properties.put(property.getName(), property);
+                }
+            }
+        } catch (IntrospectionException e) {
+            logger.warn("Unable to inspect bean metadata properties");
+            return template;
+        }
         Matcher matcher = QUERY_VARIABLE.matcher(template);
         StringBuffer result = new StringBuffer();
         while (matcher.find()) {
             String replacement = matcher.group();
             try {
-                replacement = StringUtils.defaultString(elparser.parseExpression(matcher.group(1))
-                        .getValue(context, String.class));
+                PropertyDescriptor property = properties.get(matcher.group(1));
+                if (property != null) {
+                    Object scalar = property.getReadMethod().invoke(value);
+                    if (scalar == null || scalar instanceof String || scalar instanceof Boolean
+                            || scalar instanceof Character || scalar instanceof Number) {
+                        replacement = scalar == null ? "" : scalar.toString();
+                    }
+                }
             } catch (Exception e) {
                 // Keep the unresolved placeholder rather than constructing a false link.
-                logger.warn("Unable to resolve bean metadata expression");
+                logger.warn("Unable to resolve bean metadata property");
             }
             matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
         }
@@ -430,6 +439,9 @@ public class BeanMetadataExtraction {
         return map.get(propertyName);
     }
 
+    /** Register a literal template with direct scalar property placeholders (e.g. ${name}).
+     * For conditional metadata use {@link #registerComputedMetadata}.
+     */
     public void registerTransformationMapping(Class beanClass, String metadataPropName, String transformationExpression) {
         String[] value = new String[2];
         value[0] = metadataPropName;

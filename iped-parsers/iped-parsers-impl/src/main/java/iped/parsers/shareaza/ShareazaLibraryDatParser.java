@@ -145,8 +145,7 @@ public class ShareazaLibraryDatParser extends AbstractParser {
             bme.registerTransformationMapping(AlbumFolder.class, ExtraProperties.EMBEDDED_FOLDER, Boolean.toString(true));
             bme.registerTransformationMapping(LibraryFolders.class, ExtraProperties.EMBEDDED_FOLDER, Boolean.toString(true));
             bme.registerTransformationMapping(LibraryFolder.class, ExtraProperties.EMBEDDED_FOLDER, Boolean.toString(true));
-            bme.registerTransformationMapping(LibraryFile.class, ExtraProperties.LINKED_ITEMS, "${sha1 != null ? \"sha-1:\" + sha1 : null}");
-            bme.registerTransformationMapping(LibraryFile.class, ExtraProperties.SHARED_HASHES, "${shared != null && shared ? (md5 != null ? md5 : sha1) : null}");
+            registerConditionalMetadata(bme);
             bme.registerTransformationMapping(LibraryFile.class, BasicProps.NAME, "Library-Entry-[${name}].dat");
 
             String escapedPath = searcher.escapeQuery(item.getPath());
@@ -287,5 +286,12 @@ public class ShareazaLibraryDatParser extends AbstractParser {
         // The path and the indexes are evidence data, not a template expression.
         return String.format("path:\"%s\" && p2p\\:index:(%s)",
                 escapedPath, org.apache.commons.lang3.StringUtils.join(folder.getAlbumFileIndexes(), ','));
+    }
+    static void registerConditionalMetadata(BeanMetadataExtraction bme) {
+        bme.registerComputedMetadata(LibraryFile.class, ExtraProperties.LINKED_ITEMS,
+                file -> file.getSha1() != null ? "sha-1:" + file.getSha1() : null);
+        bme.registerComputedMetadata(LibraryFile.class, ExtraProperties.SHARED_HASHES,
+                file -> Boolean.TRUE.equals(file.getShared())
+                        ? (file.getMd5() != null ? file.getMd5() : file.getSha1()) : null);
     }
 }
