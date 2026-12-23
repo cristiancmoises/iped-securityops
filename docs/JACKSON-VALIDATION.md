@@ -981,3 +981,44 @@ JPEG2000 support. Standalone JP2 and embedded JPX in PDF remain open.
 The ImageMagick 7 and GraphicsMagick branches have not been functionally
 retested. These are focused CT tests, not current dependency security
 certification, full runtime qualification or Guix packaging.
+
+### Free-codec JPEG2000 / JPX feasibility (23 December 2026)
+
+The upstream [JAI JPEG2000 project](https://github.com/jai-imageio/jai-imageio-jpeg2000)
+separates its non-GPL-compatible JJ2000 license. It was not added to the
+GPL candidate. The official BSD-2-Clause [OpenJPEG 2.5.4 release](https://github.com/uclouvain/openjpeg/releases/tag/v2.5.4)
+annotated tag was independently matched against the verified upstream
+tag API and checkout. Three offline source builds with the same Guix
+CMake 3.31.10 / GCC 14.3.0 / Make 4.4.1 / UAPI 6.12.17 inputs produced
+identical five executables. The upstream sparse array test and small
+DWT check passed. The verified CMake 35-path closure (five paths absent
+and copied without overwrite) had manifest SHA-256
+`949300d96b5837461a4b52a27854ddff646d8adfa7d84a2c9536fb1311dbcb47`.
+All 54 paths of the existing Poppler 26.07.0 closure matched the local
+store, manifest SHA-256
+`4402514f1943a88e23889eeb8ec97cd0f98ecbb9c4c900595139b61128e4d6c1`.
+
+OpenJPEG executables, SHA-256:
+
+| Output | SHA-256 |
+| --- | --- |
+| opj_compress | `426ba2e9bd6d812e3fc0f94e449eb1348f785d950e208fd5022c296b82c4145c` |
+| opj_decompress | `dfbdb537da3a2db8ccece3c5f300460c894dd5e2d5c941dc2ef03852468dbfb8` |
+| opj_dump | `5a2d36bbbc473120923cb0146b195d6f28abb9f06ac328c22110cab1d62c1064` |
+| test_sparse_array | `eee9673ef4ef118a9201b6609fe0c8c8cc588c632e7aaccfe06a08f7872d98fa` |
+| bench_dwt | `044fb0808d29a4044a149a29e4f5598c07bebf0e9789831de753296592d732ad` |
+
+The public test in `tools/securityops/jpeg2000-smoke/` encoded real JP2
+and raw J2K from a synthetic colored pattern, verified the magic bytes,
+decoded both losslessly with pixel-for-pixel equality, created a
+minimal PDF with an actual JPXDecode stream and verified the exact
+embedded JP2 extraction and colored page render through Poppler.
+All four original inputs retained their SHA-256 before/after.
+
+**Not yet an integrated IPED fix:** the candidate PDFBox renderer still
+reported its missing JAI plugin and did not render the required colored
+pixel in that exact PDF (probe exit 2). OpenJPEG 2.5.4 itself and PDF JPX
+native interoperability are qualified for these cases only. The next
+gate is a bounded, isolated decoder adapter plus IPED-level standalone
+and embedded JPX regression tests. Neither JAI's restricted plugin nor
+the native helper has been installed in the host or production IPED.
