@@ -417,3 +417,37 @@ native WebKit crash is eliminated. GUI-mediated Zupt export, full
 source-native Guix packaging and the broader regression suite remain
 pending. No evidence outside the synthetic fixture was used and no
 binary was published.
+
+### JDBC connection-pool dependency update
+
+The engine declared c3p0 0.9.5.5 and mchange-commons-java 0.2.20.
+The upstream [c3p0 advisory](https://github.com/swaldman/c3p0/security/advisories/GHSA-5476-xc4j-rqcv)
+and [mchange advisory](https://github.com/swaldman/mchange-commons-java/security/advisories/GHSA-h84g-69h7-mw6v)
+describe security issues in older versions. Maven Central metadata
+listed c3p0 0.15.1 and mchange-commons-java 0.7.1 as the current stable
+versions at the time of testing; the c3p0 POM explicitly requires 0.7.1.
+The downloaded JARs and POMs matched the published Maven Central SHA-1
+sidecars (SHA-256 sidecars were unavailable). The received files were
+also verified by SHA-256 on transfer into the offline lab:
+
+- c3p0 JAR: a517025613dd0b47642c90e3fd17876103cc7cd315ce3cfd43658033c9cde48d
+- mchange JAR: dcb2bf773e2072caae33bb17858b06e95f850bea2652b30102c4f02e9b63a2d9
+
+The source audit found the dependencies in the engine POM but no
+direct Java imports of c3p0 or mchange. The standalone compatibility
+harness in `tools/securityops/jdbc` ran in the loopback-only CT with
+the candidate's H2 2.3.232 and SQLite JDBC 3.49.1.0. Both drivers
+passed prepared inserts, rollback, repeated queries and pool reuse
+with the original pair; the original failed only the new version
+pin. The new pair passed both drivers and the pin. The same test also
+passed with the upstream documented
+`com.mchange.v2.reflect.byNameInstantiation.enforceWhitelist=true`
+setting. The setting was scoped to that test JVM; runtime integration
+with that setting remains pending. No exploit reproduction was
+performed and the 12 original synthetic image hashes passed.
+
+These results support updating the declared versions. The full
+engine reactor and assembled runtime have not yet been rebuilt or
+tested with these pins; the previously noted PhotoDNA licensing
+blocker remains. No binary distribution or production approval is
+implied.
