@@ -718,3 +718,15 @@ synthetic evidence hashes passed. Two Guix derivation evaluations
 matched. These are isolated script and derivation checks, not an
 actual Guix build or proof of a full source-only dependency
 closure. No binary publication or laptop installation.
+
+### MinIO security update candidate (2026-12-23)
+
+[MinIO 8.6.0](../tools/securityops/minio/README.md), the first fixed
+version for GHSA-h7rh-xfpj-hpcm, passed offline source compilation
+and normal synthetic S3 loopback operations. Two JARs built from
+265 Java source files matched byte-for-byte; the actual IPED
+MinIOTask compiled and loaded with the candidate, and all original
+evidence hashes remained intact. Shared BouncyCastle, OkHttp and
+Kotlin dependency alignment is still required before applying
+the integrated POM change. No exploit reproduction or external
+S3 service was used. No release.
