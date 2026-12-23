@@ -236,3 +236,26 @@ available storage in the dedicated 24 GiB CT. The previous separate
 Zupt and GUI results remain evidence for their earlier candidates
 only. No assertion is made that the intermittent WebKit failure has
 been fixed.
+
+### Guava report and encrypted restoration follow-up
+
+After the dedicated offline CT167 disk was expanded to 40 GiB,
+the same candidate generated an HTML report from the newly indexed
+synthetic E01 case. The report contained the selected synthetic
+marker, and process exit status was 0. Class loading logs recorded
+315 classes from Guava 33.8.0-jre and none from 32.0.1-jre.
+
+Zupt 5.2.12 was invoked locally through its CLI with a fresh
+test-only post-quantum recipient, using the established hybrid
+recipient mode. Source and restored directory counts were both
+1,251 regular files, and every SHA-256 in the source manifest
+matched both the original report and restored report. All 12
+synthetic RAW/E01 input hashes also matched again. The encrypted
+archive SHA-256 was
+ffaec38fa6cc82e0c9a1ec1ed3f0ca7dcfb2a0bf827730848b6841bb38c2aa09.
+
+The container remained unprivileged and loopback-only throughout.
+Approximately 16 GiB of space remained after the test. This validates
+the HTML report and CLI archive round trip for this updated laboratory
+candidate. It is not a new GUI export test, a complete native Guix
+build, a release approval, or a fix for the intermittent WebKit crash.
