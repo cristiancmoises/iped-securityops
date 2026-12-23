@@ -1,0 +1,85 @@
+--- a/src/main/java/net/sf/oereader/OEMessage.java
++++ b/src/main/java/net/sf/oereader/OEMessage.java
+@@ -1,6 +1,8 @@
+ package net.sf.oereader;
+ 
+ import java.io.ByteArrayOutputStream;
++import java.util.HashSet;
++import java.util.Set;
+ 
+ /**
+  * Class representing a message in a .dbx file.
+@@ -29,9 +31,9 @@
+ 	 */
+ 	public String text;
+ 
+-	// tamanho máximo de 100MB para evitar loop infinito ao concatenar corpo do
+-	// email
+-	private static int maxSegments = 200000;
++	// Bound both traversal and extracted bytes, independently of file size.
++	private static final int MAX_SEGMENTS = 200000;
++	private static final int MAX_MESSAGE_BYTES = 100 * 1024 * 1024;
+ 
+ 	public ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+ 
+@@ -47,35 +49,37 @@
+ 	 *            index to start from
+ 	 */
+ 	public OEMessage(OEData data, int i) {
++		if (i == 0)
++			return; // Absent message pointer.
++		checkRange(data, i, 16);
+ 		marker = toInt4(data, i);
+-        if (marker < 0)
+-            return;
+-
++		if (marker < 0)
++			return;
+ 		bodylength = toInt4(data, i + 4);
+ 		seglength = toInt4(data, i + 8);
+ 		next = toInt4(data, i + 12);
+-		/*
+-		 * text = new String(data,i+16,seglength); if (next != 0) { OEMessage n
+-		 * = new OEMessage(data,next); text += n.text; }
+-		 */
+-
+-		if (i + 16 < 0 || seglength <= 0 || i + 16 + seglength > data.length)
+-			return;
+-		bytes.write(data.get(i + 16, seglength), 0, seglength);
+ 
+-		int next2 = next;
+-		int segNum = 0;
+-		while (next2 != 0 && ++segNum < maxSegments) {
+-			int j = next2;
+-			int seglength2 = toInt4(data, j + 8);
+-			if (j + 16 < 0 || seglength2 <= 0 || j + 16 + seglength2 > data.length)
+-				return;
+-			bytes.write(data.get(j + 16, seglength2), 0, seglength2);
+-			next2 = toInt4(data, j + 12);
++		Set<Integer> visited = new HashSet<>();
++		int offset = i;
++		while (offset != 0) {
++			if (visited.size() >= MAX_SEGMENTS || !visited.add(offset))
++				throw new IllegalArgumentException("Cyclic or oversized DBX message chain");
++			checkRange(data, offset, 16);
++			int length = toInt4(data, offset + 8);
++			if (length <= 0 || length > MAX_MESSAGE_BYTES - bytes.size())
++				throw new IllegalArgumentException("Invalid or oversized DBX message segment");
++			checkRange(data, (long) offset + 16, length);
++			byte[] segment = data.get(offset + 16, length);
++			if (segment.length != length)
++				throw new IllegalArgumentException("Unreadable DBX message segment");
++			bytes.write(segment, 0, segment.length);
++			offset = toInt4(data, offset + 12);
+ 		}
++	}
+ 
+-		// if(segNum == maxSegments)
+-		// System.out.println("Maximo de segmentos atingido!");
+-
++	private static void checkRange(OEData data, long offset, long length) {
++		if (offset < 0 || length < 0 || offset + length > data.length
++				|| offset + length > Integer.MAX_VALUE)
++			throw new IllegalArgumentException("DBX message segment outside file");
+ 	}
+ }

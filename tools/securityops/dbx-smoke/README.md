@@ -150,3 +150,31 @@ and all six read-only DBX hashes unchanged. Lucene verification and process
 exit status were both successful. This regression does not test all
 metadata formats or qualify the native Guix build. Recursive tree, indexed
 object and segment limits still require separate qualification.
+
+## Message segment admission and traversal
+
+Apply `dbx-segment-bounds.patch` after the header and metadata patches on
+the pinned source. Each message-segment header and payload is checked with
+long arithmetic before reading; invalid or repeated offsets and invalid
+lengths are rejected, and total message bytes and segment count have explicit
+limits (100 MiB, 200,000 segments). Preserve the absent pointer and valid
+message path. The limits are defensive policy, not a claim about every valid
+DBX implementation.
+
+```sh
+python3 generate_segment_fixtures.py /path/to/new/segments
+javac --release 17 -cp /path/to/patched-plugin.jar -d /path/to/test-classes VerifyDbxSegments.java
+java -Xmx128m -cp /path/to/test-classes:/path/to/patched-plugin.jar VerifyDbxSegments /path/to/new/segments
+```
+
+The offline CT167 baseline failed on an invalid offset with the strict
+synthetic reader. The revised implementation passed single and multi-segment
+messages; rejected negative, truncated, zero-length and cyclic segments;
+and left all five snippet hashes intact. The previously verified valid and
+empty DBX containers, header rejection and metadata bounds direct checks
+also passed. Two independent offline builds produced the same JAR SHA-256:
+
+`c91d09103c7f3f149b61b68c7d237a8f094e5a18a375e8fbc725c584674d3714`
+
+This scoped direct regression does not prove the full-index behavior for
+the latest patch, the message-size limit at its boundary, or tree bounds.
