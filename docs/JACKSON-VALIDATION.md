@@ -1051,3 +1051,17 @@ and full build are qualified. Therefore CVE-2025-48924 is not yet closed
 for the complete application. See [test details](../tools/securityops/commons-lang-smoke/README.md).
 Landlock ABI query returned EOPNOTSUPP in the existing CT; the experimental
 JPEG2000 reader remains test-only with no security policy changes.
+
+### 2026-12-23: constrained bean metadata transformations
+
+The experimental parser now treats Shareaza album paths as literal data,
+uses read-only property binding for existing metadata templates, and does
+one-pass substitution. Synthetic tests verified ordinary and conditional
+queries, null handling, literal values, rejection of unrestricted type
+evaluation, and the real embedded metadata callback flow. Six Maven
+modules and nine targeted tests passed offline; the check also passed
+against the source-built parser JAR. See
+[reproduction and limitations](../tools/securityops/bean-expression-smoke/README.md).
+Spring Expression 5.3.39 remains a dependency, so this defense-in-depth
+change is not a full dependency-advisory closure or production-readiness
+claim.

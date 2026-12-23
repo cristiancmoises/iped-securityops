@@ -16,6 +16,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.IteratorUtils;
@@ -31,7 +34,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.expression.EvaluationContext;
 import org.springframework.expression.ExpressionParser;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
-import org.springframework.expression.spel.support.StandardEvaluationContext;
+import org.springframework.expression.spel.support.SimpleEvaluationContext;
 import org.xml.sax.ContentHandler;
 
 import iped.data.ICaseData;
@@ -52,6 +55,7 @@ public class BeanMetadataExtraction {
     boolean isLocalTime = false;
     TimeZone identifiedTimeZone = null;
 
+    private static final Pattern QUERY_VARIABLE = Pattern.compile("\\$\\{([^{}]*)\\}");
     ExpressionParser elparser;
 
     ArrayList<Class> beanClassesToExtract = new ArrayList<Class>();
@@ -62,6 +66,22 @@ public class BeanMetadataExtraction {
     HashMap<Class, Set<String>> collectionPropertiesToMergeMap = new HashMap<>();
     HashMap<Class, HashMap<String, String>> propertyNameMapping = new HashMap<>();
     HashMap<Class, ArrayList<String[]>> transformationMapping = new HashMap<>();
+    private final Map<Class<?>, List<ComputedMetadata>> computedMetadata = new HashMap<>();
+
+    private static final class ComputedMetadata {
+        final String name;
+        final Function<Object, String> getter;
+        ComputedMetadata(String name, Function<Object, String> getter) {
+            this.name = name;
+            this.getter = getter;
+        }
+    }
+
+    /** A trusted parser computes metadata directly. Data must never be an expression. */
+    public <T> void registerComputedMetadata(Class<T> beanClass, String name, Function<T, String> getter) {
+        computedMetadata.computeIfAbsent(beanClass, key -> new ArrayList<>())
+                .add(new ComputedMetadata(name, bean -> getter.apply(beanClass.cast(bean))));
+    }
 
     private int level;
     private ParseContext parseContext;
@@ -166,6 +186,15 @@ public class BeanMetadataExtraction {
                         }
                     }
 
+                    List<ComputedMetadata> computed = computedMetadata.get(bean.getClass());
+                    if (computed != null) {
+                        for (ComputedMetadata mapping : computed) {
+                            if (!mapping.name.equals(resolvedNameProp)) {
+                                entryMetadata.add(mapping.name, StringUtils.defaultString(mapping.getter.apply(bean)));
+                            }
+                        }
+                    }
+
                     for (PropertyDescriptor pd : Introspector.getBeanInfo(bean.getClass()).getPropertyDescriptors()) {
                         List<String> exclProps = excludeProperties.get(bean.getClass());
                         if (exclProps != null && exclProps.contains(pd.getName())) {
@@ -187,6 +216,14 @@ public class BeanMetadataExtraction {
                                         String[] strs = it.next();
                                         if (strs[0].equals(resolvedNameProp)) {
                                             name = parseQuery(strs[1], bean);
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (computed != null) {
+                                    for (ComputedMetadata mapping : computed) {
+                                        if (mapping.name.equals(resolvedNameProp)) {
+                                            name = StringUtils.defaultString(mapping.getter.apply(bean));
                                             break;
                                         }
                                     }
@@ -294,29 +331,26 @@ public class BeanMetadataExtraction {
         }
     }
 
-    private String parseQuery(String resolvedReferencedQuery, Object value) {
-        ArrayList<String> variables = new ArrayList<>();
-        EvaluationContext context = new StandardEvaluationContext(value);
-
-        String result = resolvedReferencedQuery;
-        int i = result.indexOf("${");
-        while (i >= 0) {
-            int end = result.indexOf("}", i + 2);
-            String varString = result.substring(i + 2, end);
-            variables.add(varString);
-            i = result.indexOf("${", i + 2);
-        }
-
-        for (String var : variables) {
+    private String parseQuery(String template, Object value) {
+        // Read-only bean data binding: no Java type references, constructors,
+        // bean references or general method execution.
+        EvaluationContext context = SimpleEvaluationContext.forReadOnlyDataBinding()
+                .withRootObject(value).build();
+        Matcher matcher = QUERY_VARIABLE.matcher(template);
+        StringBuffer result = new StringBuffer();
+        while (matcher.find()) {
+            String replacement = matcher.group();
             try {
-                String parsedVar = elparser.parseExpression(var).getValue(context, String.class);
-                result = result.replace("${" + var + "}", StringUtils.defaultString(parsedVar));
+                replacement = StringUtils.defaultString(elparser.parseExpression(matcher.group(1))
+                        .getValue(context, String.class));
             } catch (Exception e) {
-                logger.error("Error parsing expression: " + var, e);
+                // Keep the unresolved placeholder rather than constructing a false link.
+                logger.warn("Unable to resolve bean metadata expression");
             }
+            matcher.appendReplacement(result, Matcher.quoteReplacement(replacement));
         }
-
-        return result;
+        matcher.appendTail(result);
+        return result.toString();
     }
 
     public boolean isCollectionEmpty(Object value) {

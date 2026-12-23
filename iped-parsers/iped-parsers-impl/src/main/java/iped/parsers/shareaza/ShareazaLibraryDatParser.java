@@ -149,10 +149,9 @@ public class ShareazaLibraryDatParser extends AbstractParser {
             bme.registerTransformationMapping(LibraryFile.class, ExtraProperties.SHARED_HASHES, "${shared != null && shared ? (md5 != null ? md5 : sha1) : null}");
             bme.registerTransformationMapping(LibraryFile.class, BasicProps.NAME, "Library-Entry-[${name}].dat");
 
-            String albumLibraryFilesQuery = String.format(
-                    "path:\"%s\" && p2p\\:index:(${T(org.apache.commons.lang3.StringUtils).join(albumFileIndexes, ',')})",
-                    searcher.escapeQuery(item.getPath()));
-            bme.registerTransformationMapping(AlbumFolder.class, ExtraProperties.LINKED_ITEMS, albumLibraryFilesQuery);
+            String escapedPath = searcher.escapeQuery(item.getPath());
+            bme.registerComputedMetadata(AlbumFolder.class, ExtraProperties.LINKED_ITEMS,
+                    folder -> albumLinkedItemsQuery(escapedPath, folder));
 
             bme.extractEmbedded(0, context, metadata, handler, library.getLibraryFolders());
         }
@@ -283,5 +282,10 @@ public class ShareazaLibraryDatParser extends AbstractParser {
             html.characters(o.toString());
             html.endElement("th"); //$NON-NLS-1$
         }
+    }
+    static String albumLinkedItemsQuery(String escapedPath, AlbumFolder folder) {
+        // The path and the indexes are evidence data, not a template expression.
+        return String.format("path:\"%s\" && p2p\\:index:(%s)",
+                escapedPath, org.apache.commons.lang3.StringUtils.join(folder.getAlbumFileIndexes(), ','));
     }
 }
