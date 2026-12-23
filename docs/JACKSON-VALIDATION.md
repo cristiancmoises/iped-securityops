@@ -842,3 +842,39 @@ The previously validated runtime did use source-built MinIO, whereas Maven
 resolution used verified upstream JAR/POM inputs. Full source-only closure,
 license clearance, full native package and final integrated GUI / Zupt
 acceptance remain open. Neither the default branch nor a release is promoted.
+
+### Independent Maven replay and integrated runtime (23 December 2026)
+
+A second fresh source tree, excluding all previous Maven target directories,
+built the six-project parser reactor offline. API, Utils and Parsers
+JARs compared byte-for-byte equal to the three recorded SHA-256 values.
+Each JAR retained its prior runtime entry inventory (36, 3,480 and 654
+non-directory entries respectively). The JARs were installed only into a
+new isolated candidate copy, retaining source-built MinIO 8.6.0 and the
+previously qualified BC/OkHttp/compression closure.
+
+- A synthetic E01 case indexed 29 items (1,081,375 bytes), with zero
+  parsing exceptions, read errors, timeouts and ignored items; the marker
+  was found in the actual index.
+- A report selected the marker, processed four items and was encrypted
+  with Zupt 5.2.12. All 1,250 files in the restored report and the source
+  report matched their SHA-256 manifest. Encrypted archive SHA-256:
+  `09da03a9c5488318347bef21903ff880ca4e21caa4996236c0b5bcf1ad2b6030`.
+- Three independent Xvfb sessions displayed the case marker and closed
+  via a normal window event with no JVM fatal-error file.
+- All three JAR hashes matched across runtime, indexed case, report and
+  GUI copy. JVM class-loading logs confirmed actual use of all three
+  JARs in indexing, reporting and each GUI cycle; zero loads from the
+  checked legacy dependency families. All twelve original synthetic
+  evidence files retained their original SHA-256.
+
+These results qualify the tested local workflow, not every parser or
+production readiness. The same startup warnings as the control identify
+unavailable MPlayer, sccainfo, rifiuti-vista, rifiuti2, evtxexport,
+evtexport, agdbinfo, msiecfexport and DBX helper; JPEG2000 preview is
+also incomplete. Zero parsing exceptions for this sample does not clear
+those missing capabilities. The GUI and CLI report encryption tests are
+separate; the fail-closed GUI exporter is not relaxed. Complete
+source-only Guix packaging, PhotoDNA licensing, optional external SDKs,
+GeoTools, native helper coverage and the remaining dependency advisories
+still require qualification.
