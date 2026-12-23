@@ -510,3 +510,49 @@ namespace. A successful CLI round trip is not a substitute for the
 GUI export path. An isolated VM with a functioning supported
 namespace environment is a separate potential qualification
 environment; no CT permissions were relaxed.
+
+### JDBC pair built offline from upstream source JARs
+
+On 2026-12-23, the pinned source JARs were transferred to CT167
+and their SHA-256 values were verified again. Both projects were
+compiled twice in separate directories as an unprivileged user,
+with the existing JDK 17 compiler targeting Java 11 (`--release 11`).
+The compiler classpath was explicit: Typesafe Config 1.3.4,
+Log4j 2.25.6 API/core and the official Log4j 1.2 API compatibility
+bridge, and SLF4J 1.7.25. No legacy Log4j 1.x implementation was
+included. The two additional Maven Central input JARs were checked
+against their published SHA-1 sidecars, then recorded by SHA-256:
+
+- config-1.3.4.jar:
+  8aa8931d8143154f86d393d4a85cfa207a884f16469cdf314dc8d6abba3f1438
+- log4j-1.2-api-2.25.6.jar:
+  95c05328baf62c783b34151df28a23416de871d5cc0170647a6513001f9c46b7
+
+Source paths and JAR entries were sorted with LC_ALL=C. Non-Java
+resources and license files were copied, except the upstream source
+JAR manifest; the generated JAR used the JDK manifest and a fixed
+entry timestamp of 2025-01-01T00:00:00Z. The two outputs compared
+byte-for-byte, with these SHA-256 values:
+
+- c3p0-0.15.1.jar:
+  a863dd9204c188771ba6f870ae4b5c8bfd17aac93c6d38872cfd518daca62b5d
+- mchange-commons-java-0.7.1.jar:
+  1b5eb8164ec7c2c5f32b788b812c307252dae1fd67604394dc09c39c14b55a9e
+
+The c3p0 class-name inventory matched the vendor JAR. The mchange
+output lacked seven vendor synthetic/anonymous class entries
+(all named with a `$1` suffix); this is an inventory difference,
+not a claim of byte-equivalence to the upstream binary. The source
+licenses were retained. The H2/SQLite pool smoke harness passed
+with the strict whitelist property and the new source-built JARs.
+The first test emitted the expected missing SLF4J binding warning;
+the rerun with the existing official Log4j SLF4J binding had no
+such warning and passed both drivers and the version pin again.
+
+This is an offline source build of two libraries, not a Guix
+package or the complete IPED engine. Config and Log4j bridge
+were verified binary build inputs, not source-built in this step.
+Integrated index/report/GUI regression using this exact pair
+remains pending. PhotoDNA redistribution and GUI-export isolation
+gates remain unchanged. No candidate was published as a binary
+or installed in the laptop profile.
