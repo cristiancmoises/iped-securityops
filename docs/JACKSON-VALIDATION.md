@@ -878,3 +878,36 @@ separate; the fail-closed GUI exporter is not relaxed. Complete
 source-only Guix packaging, PhotoDNA licensing, optional external SDKs,
 GeoTools, native helper coverage and the remaining dependency advisories
 still require qualification.
+
+### External Windows helpers replay (23 December 2026)
+
+Previously qualified Debian laboratory packages were recovered in the same
+offline CT167, rather than silently omitted from the candidate's PATH.
+All eleven package SHA-256 entries verified before fresh extraction; the
+five helper executables compared byte-for-byte against their prior
+extractions. Per-helper launchers confined their library search paths.
+No OS package was installed. The actual current candidate JARs and
+ExternalParsers.xml passed four direct marker checks: Prefetch, Recycle
+Bin v2, INFO2 and legacy EVT. All four fixtures retained their SHA-256
+before and after; the public replay test is in
+`tools/securityops/windows-parsers/`. EVTX is availability-only.
+
+The normal loose-file case indexed five items with zero parsing exceptions,
+timeouts and read errors. Prefetch and EVT markers were found in their actual
+Lucene parent records; the two loose Recycle Bin inputs still fell back to
+raw-string parsing. The four-segment synthetic E01 case, using the existing
+Windows-validation profile, automatically typed both Recycle Bin versions and
+INFO2; it found six expected index markers, including the plain-text decoy.
+The first run logged one exception from the test-only JEP LabMarker plugin
+rejecting that decoy. In a fresh candidate copy the artificial fixture plugin
+was placed outside the parser directory (preserved), without changing any
+real parser or detection. The independent replay indexed 20 items, all
+six marker searches passed, the decoy remained text/plain, and parsing
+exceptions, timeouts and read errors were zero. RAW and all four E01
+segments, and the six synthetic source files, matched their original
+SHA-256. No current profile or system installation was changed.
+
+This is a laboratory binary-dependency replay, not Guix packaging or
+complete Windows evidence coverage. MPlayer, SuperFetch/agdbinfo,
+msiecfexport, DBX and JPEG2000 remain incomplete, along with a synthetic
+EVTX functional case. Other gates from previous sections remain open.
