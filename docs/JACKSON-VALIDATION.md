@@ -599,3 +599,58 @@ parser tools and JPEG2000 support), full offline Guix package
 reproducibility, or elimination of the earlier intermittent
 WebKit crash. PhotoDNA licensing and the fail-closed GUI exporter
 remain unresolved. No installation, release or main-branch change.
+
+### LZ4 Java and native JNI compiled from pinned sources offline
+
+On 2026-12-23, the upstream immutable Java source archive and exact
+LZ4 C submodule archive pinned in `tools/securityops/guix-origins`
+were verified again by SHA-256. The POM declares MVEL 2.6.0.Final
+(not the obsolete version mentioned in its header comment).
+The official Maven Central build-only MVEL JAR matched its SHA-1
+sidecar and was recorded by SHA-256:
+45bb53ed93cea4d5803152278d1a56b60d5eb08d2accd673894b0066f65f2529.
+
+The unprivileged, loopback-only CT used JDK 17, GCC 14.3.0 and
+Linux UAPI headers 6.12.17 already imported from Guix. The initial
+C build reached LZ4 and failed on the absent linux/limits.h include
+path; the next two clean builds explicitly included the existing
+UAPI header directory. The upstream MVEL generator emitted 16
+Java sources; 62 Java sources compiled with -source 7 -target 7
+using JDK 17, and the Java 9 multi-release variant compiled with
+--release 9. The five upstream native translation units (two JNI
+files, lz4.c, lz4hc.c and xxhash.c) compiled using the upstream
+Linux x86-64 flags including the successful assembler JCC
+alignment option, stack protection and stack-clash protection.
+The native LZ4 and XXHash symbols were linked into the shared
+library; the JAR retained the Java and native license texts,
+automatic module name and multi-release manifest. Only the Linux
+amd64 JNI resource was built in this pilot.
+
+Two independent builds produced byte-identical JAR and shared
+library outputs (ordered entries, fixed timestamp):
+
+- lz4-java-1.16.0.jar:
+  2ff45444edd41ae905dd1cbe3116ab70d70fe514c1170a8c2dc2552f5b94e965
+- liblz4-java.so:
+  8ed2affb3abad71ace17ac210d551aada34d29d1f45a7a371a8cdbd1d9cfa3e3
+
+The shared library's dynamic dependencies resolved. The new
+`tools/securityops/lz4/NativeLz4Smoke.java` passed with the
+explicit source-built library and again with the library
+extracted from the source-built JAR. The extracted library matched
+the shared-library SHA-256, and the JVM log confirmed its actual
+load. Native/safe cross-decoding, high compression, native versus
+safe XXHash32/64 and synthetic input preservation passed.
+The existing three IPED LZ4 integration tests also passed
+(Firefox synthetic session, repetitive stream, version pin),
+with the source-built JAR first and the vendor JAR excluded.
+All 12 original synthetic image/segment SHA-256 checks passed.
+
+This is a platform-specific source-build pilot with a manual
+JAR manifest, not the upstream Maven/OSGi release build or a
+fully declarative Guix package; Java 7 runtime compatibility
+was not tested. The compiler emitted a deprecation warning for
+the existing upstream fast-decompression API; the smoke test
+uses the safe decoder. No attack reproduction, full upstream test
+suite or integrated IPED report/GUI regression with this exact
+JAR is claimed. No binaries were published.
