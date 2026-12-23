@@ -1022,3 +1022,17 @@ native interoperability are qualified for these cases only. The next
 gate is a bounded, isolated decoder adapter plus IPED-level standalone
 and embedded JPX regression tests. Neither JAI's restricted plugin nor
 the native helper has been installed in the host or production IPED.
+
+### 2026-12-23: restricted JPEG2000 PDF renderer proof
+
+Using the verified source-built OpenJPEG 2.5.4 CLI, an opt-in test ImageIO
+reader made PDFBox 2.0.27 render the same synthetic JPX PDF that previously
+failed. Direct pixel comparison and region/subsampling passed; the actual
+IPED PDFToThumb class rendered correct four-color 160×120 and 80×60
+thumbnails. Five malformed or unsupported input classes failed before
+decoder launch. SHA-256 of the three original synthetic JP2/J2K/PDF files
+was preserved. See [the reproducible lab proof](../tools/securityops/jpeg2000-smoke/README.md).
+No auto-registration or production parser changes: only single-tile
+8-bit sRGB JP2 is qualified in this test, not other JPX variants. Native
+sandbox, aggregate limits, license-audited Guix closure and complete
+index/GUI regressions remain open.

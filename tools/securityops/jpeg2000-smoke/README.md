@@ -43,3 +43,45 @@ tests on both standalone and embedded JPX. Do not globally register an
 unqualified reader or relax the sandbox. The native codec/tool versions
 and this synthetic test are not an assertion of complete format or security
 coverage.
+
+## Restricted, opt-in PDFBox proof
+
+The experimental reader is **not** installed as an ImageIO service or wired
+into the shipped application. In one disposable offline Java process, the
+test explicitly registers it and then deregisters it. It uses the verified
+source-built OpenJPEG 2.5.4 CLI as an unprivileged child process, no shell
+invocation, strict single-tile, 8-bit, three-component sRGB JP2 validation,
+8 MiB encoded-input and 4 Mi-pixel limits, 512 MiB address-space, 10 CPU
+seconds, 16 MiB file-size and 20-second wall-clock limits. It validates the
+decoded raster header and exact raster length before returning RGB pixels.
+The lab retains the generated scratch data for audit; do not run this
+experimental harness on real evidence.
+
+Run within an offline isolated worker with Java 17 and the candidate
+IPED/PDFBox 2.0.27 classpath. Generate the synthetic fixtures first:
+
+```sh
+javac -cp "/path/to/candidate/lib/*" RestrictedJp2Reader.java Jp2PdfSmoke.java
+java -Xmx256m -Djava.awt.headless=true -cp ".:/path/to/candidate/lib/*" \
+  Jp2PdfSmoke /absolute/path/to/synthetic-fixtures \
+  /absolute/path/to/verified/opj_decompress /absolute/path/to/private-test-work
+```
+
+Observed on 2026-12-23 in the isolated CT:
+- all 19,200 source pixels and a region/subsampling replay matched;
+- truncated, oversized, non-sRGB, raw codestream and dimension-mismatch
+  inputs were rejected before starting a decoder;
+- the same PDFBox 2.0.27 renderer that failed the baseline rendered JPX;
+- actual IPED `PDFToThumb.getPdfThumb` generated correct four-color
+  thumbnails at 160×120 and 80×60;
+- SHA-256 of the original synthetic JP2, J2K and PDF was unchanged.
+
+The provider's restriction is deliberate: J2K without explicit sRGB
+metadata, grayscale, ICC, alpha, palettes, multi-tile and other JP2
+variants are not covered. A native child with rlimits is not a complete
+security sandbox; the test relies on offline CT isolation. Before shipping,
+define an independent decoder sandbox and aggregate resource/temporary-file
+budgets, validate PDF color-space semantics and more format variants,
+test malformed streams end to end, and test the actual indexing/GUI
+workflow with an offline reproducible Guix package. No default provider,
+production build, or public release is enabled by this proof.
