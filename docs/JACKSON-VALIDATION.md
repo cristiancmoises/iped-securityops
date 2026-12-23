@@ -911,3 +911,35 @@ This is a laboratory binary-dependency replay, not Guix packaging or
 complete Windows evidence coverage. MPlayer, SuperFetch/agdbinfo,
 msiecfexport, DBX and JPEG2000 remain incomplete, along with a synthetic
 EVTX functional case. Other gates from previous sections remain open.
+
+### Video thumbnail qualification (23 December 2026)
+
+The existing laptop Guix MPlayer 1.5 output, linked with FFmpeg 5.1.10,
+had 210 runtime store requisites. Sixty absent paths (approximately
+294 MB) were copied into the offline CT167 without overwriting existing
+paths. All 210 trees compared equal to the source using SHA-256 of file
+content, paths, executable bits and symbolic-link targets (manifest
+SHA-256 `9d2deebb05cab68c7cb2a46ffca891cdad12e623bbf8edcb6e7f885d687ca706`).
+This is a local runtime copy, not a Guix archive import, a build-farm
+substitute or a source-only package. No host profile was changed.
+
+The reproducible synthetic video smoke test in
+`tools/securityops/video-smoke/` generated a 12-second 160x120 MPEG-4 AVI
+at 12 fps. IPED's actual engine VideoThumbsMaker from the candidate JAR
+produced a 328x248 colored contact sheet and identified the correct video
+dimensions, duration and frame rate. An independent invocation of the
+published test script also passed. The default IPED processing profile
+activated its real VideoThumbTask, reported one video processed and
+indexed two items (root plus the video), with zero parsing exceptions,
+read errors, and timeouts. The Lucene record was video/x-msvideo with
+hasPreview=true and hasThumb=true, 160x120, 12.0 seconds and 12.0 fps.
+Opening the H2 preview database read-only and decoding its actual
+stored JPEG yielded a 1292x1214 colored image. The original AVI SHA-256
+`4df1e7b6e528cf26dce16af5685ef5a923c549ff0f385989bbc25ab9aed6ae32`
+remained intact.
+
+MPlayer availability and this exercised video path are now qualified for
+the laboratory candidate. Other codecs, malformed media, ImageMagick,
+EVTX functional coverage, SuperFetch, Internet Explorer cache, DBX,
+JPEG2000 and complete Guix packaging remain open. No claim of current
+MPlayer/FFmpeg security maintenance or of production readiness.
