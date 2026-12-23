@@ -401,7 +401,19 @@ matched. The encrypted test archive SHA-256 was
 All 12 original synthetic images/segments matched their hashes again.
 
 Existing startup notices about optional external parsers and JPEG2000
-remain; this test does not qualify those components. GUI testing with
-this LZ4 candidate, GUI-mediated Zupt export, full source-native Guix
-packaging and the broader regression suite remain pending. No evidence
-outside the synthetic fixture was used and no binary was published.
+remain; this test does not qualify those components.
+
+Three further fresh GUI processes opened a separate copy of the newly
+indexed synthetic case. The copied case's search application JAR
+matched the assembled runtime by SHA-256. Each selected the expected
+marker and closed normally with exit 0. Every process loaded both the
+source-built WebKit and the patched GlassScene class; each logged 20
+LZ4 class loads from 1.16.0 and none from the previous JAR. No fatal JVM
+log or shutdown NullPointerException occurred. All 12 original
+synthetic image hashes remained identical.
+
+These limited cycles are not evidence that the earlier intermittent
+native WebKit crash is eliminated. GUI-mediated Zupt export, full
+source-native Guix packaging and the broader regression suite remain
+pending. No evidence outside the synthetic fixture was used and no
+binary was published.
