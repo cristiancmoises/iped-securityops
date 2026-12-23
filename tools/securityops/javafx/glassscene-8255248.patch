@@ -1,0 +1,11 @@
+--- a/modules/javafx.graphics/src/main/java/com/sun/javafx/tk/quantum/GlassScene.java
++++ b/modules/javafx.graphics/src/main/java/com/sun/javafx/tk/quantum/GlassScene.java
+@@ -275,4 +275,6 @@
+     final void updateSceneState() {
+-        // should only be called on the event thread
+-        sceneState.update();
++        // should only be called on the FX application thread
++        if (sceneState != null) {
++            sceneState.update();
++        }
+     }

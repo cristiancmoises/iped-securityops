@@ -285,3 +285,33 @@ earlier baseline and Jackson/Log4j comparison logs (3 to 9 instances
 per run). Both this shutdown exception and the earlier native WebKit
 failure require further investigation. No sandbox setting was
 relaxed and no GUI-mediated Zupt export was attempted.
+
+### Isolated JavaFX scene-disposal backport (JDK-8255248)
+
+The shutdown stack traces led to an asynchronous embedded-scene
+pixel-scale callback calling GlassScene.updateSceneState after dispose
+had set sceneState to null. The upstream OpenJFX fix
+[33abf5d4](https://github.com/openjdk/jfx/commit/33abf5d4b3d2b90f66581c4e25c542adf285fadd)
+includes a guard for this exact condition, along with separate JFXPanel
+changes. The official Liberica 11.0.33.1+5 full source archive was
+verified against the published SHA-256. Its original GlassScene source
+contains the unguarded update call. Only the upstream GlassScene guard
+was backported in an isolated laboratory class overlay.
+
+The standalone test in tools/securityops/javafx reproduced the same
+exception without IPED. With the original source compiled separately,
+three ordinary disposal runs returned zero exceptions; all three
+explicit detach runs returned six uncaught exceptions each and exit 2.
+With the guard, three ordinary and three explicit detach runs returned
+exit 0 and zero uncaught exceptions. Class loading logs confirmed the
+corresponding compiled class was selected in all 12 runs.
+
+Three additional integrated IPED GUI runs (Guava candidate, new copy
+of the synthetic E01 case) selected the marker and closed normally,
+with exit 0, no JVM fatal logs and zero sceneState shutdown exceptions
+in each run. The guarded class loaded in all three. All 12 input
+SHA-256 checks still passed. This supports the specific scene-disposal
+fix. It does not establish that the distinct intermittent native
+WebKit crash is fixed. The complete upstream JFXPanel changes,
+native JavaFX/Guix package build and broader regression suite remain
+pending. The lab class overlay is not a production installation.
