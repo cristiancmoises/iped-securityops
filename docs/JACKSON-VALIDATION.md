@@ -480,3 +480,33 @@ This qualifies the tested assembled runtime paths, not the full
 source-built engine or Guix closure. The prior intermittent native
 WebKit crash is not considered conclusively resolved. GUI-mediated
 Zupt export and the full engine source build remain pending.
+
+### Declarative native source inputs and remaining gates
+
+The new `tools/securityops/guix-origins` directory pins source origins
+for c3p0 0.15.1, mchange-commons-java 0.7.1, LZ4 Java 1.16.0, and
+the exact upstream LZ4 C submodule. The four Guix derivation-only
+evaluations repeated identically. Source JAR integrity, license
+entries, Java source counts, and the full LZ4 tag/commit archive
+file parity were checked. No source compilation or package closure
+is implied by these evaluations.
+
+For the engine, the 4.3.1 POM declares `br.dpf:photodna-api:1.0`
+as a regular build dependency, without a separate Maven profile.
+The [upstream README](https://github.com/sepinf-inc/IPED/blob/master/README.md)
+describes PhotoDNA availability for law enforcement, and the
+[official application configuration](https://github.com/sepinf-inc/IPED/blob/master/iped-app/resources/config/IPEDConfig.txt)
+describes access to the library as conditional on usage rights.
+This confirms that runtime optionality does not establish public
+redistribution rights for the required build artifact. No public
+license for that artifact has been verified. No detection code was
+changed, substituted or disabled; a complete redistributable
+source-native engine remains gated on a documented upstream
+solution or authorized artifact with a verified license.
+
+The GUI exporter's Bubblewrap isolation probe remains fail-closed.
+The existing isolated CT does not support the required nested user
+namespace. A successful CLI round trip is not a substitute for the
+GUI export path. An isolated VM with a functioning supported
+namespace environment is a separate potential qualification
+environment; no CT permissions were relaxed.
