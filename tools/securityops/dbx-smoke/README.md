@@ -143,5 +143,10 @@ values matched. Two offline Java builds gave identical plugin JARs:
 
 The pre-existing positive/empty and four invalid-header direct wrapper
 checks also passed with the new plugin; their six original hashes matched.
-No new full-index validation is claimed for this metadata patch; recursive
-tree, indexed object and segment limits still require separate qualification.
+A subsequent full-index check with the exact metadata-patched plugin in a
+new offline CT167 overlay completed successfully: eight indexed items,
+exactly four expected header errors, exactly one embedded synthetic mail,
+and all six read-only DBX hashes unchanged. Lucene verification and process
+exit status were both successful. This regression does not test all
+metadata formats or qualify the native Guix build. Recursive tree, indexed
+object and segment limits still require separate qualification.
