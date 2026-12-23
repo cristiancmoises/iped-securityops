@@ -943,3 +943,41 @@ the laboratory candidate. Other codecs, malformed media, ImageMagick,
 EVTX functional coverage, SuperFetch, Internet Explorer cache, DBX,
 JPEG2000 and complete Guix packaging remain open. No claim of current
 MPlayer/FFmpeg security maintenance or of production readiness.
+
+### External image conversion correction (23 December 2026)
+
+The existing Guix ImageMagick 6.9.13-5 output was already present in CT167.
+All 78 requisites had identical content/tree SHA-256 to the local Guix
+store, with no copy or installation (manifest
+`a581f9bf336f64638a259f51294e21587f9d66e83fa70a8379afd09d7f53cd7d`).
+The baseline actual Utils JAR returned a null converted image and raised
+NullPointerException identifying the dimensions of a synthetic TIFF.
+Direct inspection identified two independent defects: fallback invoked
+`convert identify` instead of the legacy `identify` executable, and the
+registered legacy png2 ImageIO reader failed with IllegalAccessError
+against JDK internals. The conversion command itself emitted a valid
+80x60 PNG. The candidate now selects the appropriate identify command,
+checks the exit result and uses bounded subprocess waits, and decodes
+the converter's PNG output with the platform PNG reader, without new
+JVM exports or global reader-registry changes.
+
+Two independent offline Maven builds of parent, API and Utils produced
+byte-identical Utils JARs, SHA-256
+`6cc1a7a76f5b0f4f34d76af5503758ee4bd9ff9b09af45feef18a9108ca0c964`.
+Class-load traces confirmed actual use of this JAR in the integrated
+runtime. The direct public smoke test generated real TIFF and GIF
+fixtures (checked signatures), read both file and stream modes, verified
+80x60 scaled color pixels and identified the original 160x120 size.
+Invalid and empty data returned null. All synthetic input hashes passed.
+The default IPED profile indexed four items (root and TIFF/GIF/PPM),
+with three correctly typed thumbnail-bearing parent records and zero
+exceptions, read errors or timeouts. Internal image readers may have
+produced these indexed thumbs; the direct test specifically exercises
+the external converter.
+
+The original attempted JP2 fixture was actually PPM because the
+installed ImageMagick lacks a JPEG2000 delegate. It is not counted as
+JPEG2000 support. Standalone JP2 and embedded JPX in PDF remain open.
+The ImageMagick 7 and GraphicsMagick branches have not been functionally
+retested. These are focused CT tests, not current dependency security
+certification, full runtime qualification or Guix packaging.

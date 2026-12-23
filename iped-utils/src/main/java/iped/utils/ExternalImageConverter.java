@@ -11,6 +11,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -20,6 +21,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -55,6 +58,8 @@ public class ExternalImageConverter implements Closeable {
 
     private static String[] CMD = { "magick", "convert", "-limit", THREAD, NUM_THREADS, "-density", DENSITY, "-sample", //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$ //$NON-NLS-4$ //$NON-NLS-5$
             SAMPLE_GEOMETRY, "-resize", RESIZE_GEOMETRY, INPUT, "png:-" }; //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+
+    private static String[] IDENTIFY_CMD = { "magick", "identify", "-ping", "-format", "%w %h\n", "-" };
 
     private final String winToolPathPrefix;
     private final String toolPath;
@@ -119,6 +124,7 @@ public class ExternalImageConverter implements Closeable {
         }
         if (useGM) {
             CMD[0] = "gm";
+            IDENTIFY_CMD[0] = "gm";
             for (int i = 1; i < CMD.length; i++) {
                 if (CMD[i].equals(THREAD)) {
                     CMD[i] = "threads";
@@ -136,12 +142,14 @@ public class ExternalImageConverter implements Closeable {
                 if (ok) {
                     // fallback to legacy imagemagick command
                     CMD = Arrays.copyOfRange(CMD, 1, CMD.length);
+                    IDENTIFY_CMD = Arrays.copyOfRange(IDENTIFY_CMD, 1, IDENTIFY_CMD.length);
                 } else {
                     logger.error("Imagemagick command is not working!");
                 }
             }
         }
         CMD = adjustToolPath(CMD, toolPath);
+        IDENTIFY_CMD = adjustToolPath(IDENTIFY_CMD, toolPath);
         commandAdjusted = true;
     }
 
@@ -210,24 +218,41 @@ public class ExternalImageConverter implements Closeable {
         if (!enabled)
             return null;
 
-        ProcessBuilder pb = new ProcessBuilder();
+        ProcessBuilder pb = new ProcessBuilder(IDENTIFY_CMD);
+        pb.environment().put(useGM ? GM_TEMP_PATH : IM_TEMP_PATH, tmpDir.getAbsolutePath());
         pb.environment().put(MAGICK_AREA_LIMIT, magickAreaLimit);
-        pb.environment().put(MAGICK_AREA_LIMIT, magickAreaLimit);
-
-        String[] cmd = { CMD[0], "identify", "-ping", "-format", "%w %h", "-" };
+        Process p = null;
         try {
-            pb.command(cmd);
-            Process p = pb.start();
-            sendInputStream(in, p);
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(p.getInputStream(), StandardCharsets.ISO_8859_1))) {
-                String line = reader.readLine();
-                String[] d = line.split(" ");
-                if (d.length >= 2)
-                    return new Dimension(Integer.parseInt(d[0]), Integer.parseInt(d[1]));
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
+            p = pb.start();
+            final Process process = p;
+            Future<?> input = sendInputStream(in, process);
+            ignoreErrorStream(process);
+            Future<Dimension> dimensions = submit(() -> {
+                try (BufferedReader reader = new BufferedReader(
+                        new InputStreamReader(process.getInputStream(), StandardCharsets.ISO_8859_1))) {
+                    String line = reader.readLine();
+                    String[] d = line == null ? new String[0] : line.trim().split("\\s+");
+                    // Drain remaining frames without retaining their dimensions.
+                    while (reader.readLine() != null) {
+                    }
+                    if (d.length != 2)
+                        return null;
+                    int width = Integer.parseInt(d[0]);
+                    int height = Integer.parseInt(d[1]);
+                    return width > 0 && height > 0 ? new Dimension(width, height) : null;
+                }
+            });
+            int timeout = getTotalTimeout(null);
+            input.get(timeout, TimeUnit.SECONDS);
+            Dimension result = dimensions.get(timeout, TimeUnit.SECONDS);
+            return process.waitFor(timeout, TimeUnit.SECONDS) && process.exitValue() == 0 ? result : null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (IOException | ExecutionException | TimeoutException e) {
+            logger.debug("Could not identify image dimensions", e);
+        } finally {
+            if (p != null && p.isAlive())
+                p.destroyForcibly();
         }
         return null;
     }
@@ -376,7 +401,25 @@ public class ExternalImageConverter implements Closeable {
         public BufferedImage call() {
             InputStream in = p.getInputStream();
             try {
-                return ImageIO.read(in);
+                // External conversion always emits PNG. Prefer the platform
+                // reader to obsolete ImageIO plugins using JDK internals.
+                Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("png");
+                while (readers.hasNext()) {
+                    ImageReader reader = readers.next();
+                    try {
+                        if (reader.getClass().getModule() != ImageIO.class.getModule())
+                            continue;
+                        try (ImageInputStream imageInput = ImageIO.createImageInputStream(in)) {
+                            if (imageInput == null)
+                                return null;
+                            reader.setInput(imageInput, true, true);
+                            return reader.read(0);
+                        }
+                    } finally {
+                        reader.dispose();
+                    }
+                }
+                return null;
             } catch (IOException e) {
                 return null;
             } finally {
