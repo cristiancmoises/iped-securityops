@@ -654,3 +654,42 @@ the existing upstream fast-decompression API; the smoke test
 uses the safe decoder. No attack reproduction, full upstream test
 suite or integrated IPED report/GUI regression with this exact
 JAR is claimed. No binaries were published.
+
+### Integrated source-built LZ4 regression (2026-12-23)
+
+A separate runtime in the loopback-only CT167 replaced only the
+vendor LZ4 JAR with the verified source-built JAR above. The
+embedded JNI entry and JAR archive CRC passed verification;
+the generated case and the independent GUI case copy retained
+the exact source-built JAR SHA-256. The JDBC whitelist remained
+enabled. No previous runtime, test or original evidence was
+modified.
+
+The synthetic E01 indexed 29 items (1,081,375 bytes), with zero
+timeouts, parsing exceptions, I/O read errors or ignored items.
+The index marker was found. JVM logs recorded 27 classes from the
+candidate LZ4 JAR and an actual load of the extracted native LZ4
+library; the report JVM independently recorded 27 such classes
+and a native library load. The extracted JNI file was not retained
+by the IPED temporary-directory lifecycle, so the embedded entry
+hash and native load log, not a post-run file hash, are the
+integrated evidence. The independent source-build smoke test
+above did verify the extracted library hash.
+
+Zupt 5.2.12 encrypted and restored the HTML report: exactly 1,251
+files on both sides, with every SHA-256 matching. The synthetic
+archive SHA-256 was
+c99fffaf3d037417e2cdcec661e299170196fc7a5ea4649f765ac153a24eeb33.
+Three isolated GUI launches found the marker, closed normally,
+loaded the source-built WebKit library and loaded 20 classes from
+LZ4 per run. No fatal JVM log or NullPointerException was observed.
+All 12 original synthetic images/segments passed SHA-256 checks
+after indexing, report generation and each GUI launch.
+
+This validates the exercised runtime paths, not every parser or
+a complete native Guix package. The intermittent WebKit failure
+is not proven eliminated; the GUI export sandbox remains fail-closed
+in this CT. CT167 ended with 3.8 GiB free, so no further large
+runtime copies were initiated. PhotoDNA redistribution permission
+and the complete declarative build remain unresolved. No binary
+release, main-branch change or laptop installation.
