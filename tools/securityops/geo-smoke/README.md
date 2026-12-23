@@ -55,3 +55,38 @@ The earlier GUI/WebKit runs already used Java 17 with the qualified
 private JavaFX/native WebKit combination. That evidence does not replace
 a fresh integrated UI/Geo/Zupt acceptance test on this overlay.
 The entire application has not been rebuilt from native Guix inputs.
+
+## Offline map GUI
+
+The Geo application initially failed to initialize Leaflet on the
+loopback-only CT because the template loaded JavaScript and CSS from
+external CDNs. The baseline opened the Map dock but reported
+`L` missing and `track` undefined. The revised implementation embeds
+the unmodified Leaflet 1.9.4 source distribution and its BSD license
+(verified npm integrity and official published SRI), local CSS,
+cluster CSS already in the tree, and data URI images. Google-specific
+scripts remain conditional on explicit Google tile-provider selection;
+the Google path was not tested and is not an offline feature.
+
+The CT167 Xvfb probe used the real application/index from the previous
+KML/GPX test, a fresh copied case, Java 17 and the prior patched JavaFX
+WebKit. It provided synthetic grid tiles over loopback via tiles.py
+(no geography, Internet or real evidence). The previous plugin did not
+initialize. After replacing the Geo JAR in both the private app and its
+copied case library, the probe reported Leaflet 1.9.4 and three mapped
+items, observed HTTP 200 local tile requests, captured the Map view,
+and exited 0. Both original input hashes remained intact. The
+overlay JAR SHA-256 was
+`1bcc59610f45210d4bbd9d71388eda5c2a29a9a4140e5844c18570fe1b6da682`.
+No user profile or ISO was changed.
+
+CtGeoGuiProbe.java is a regression probe to compile against the
+candidate application classpath and the qualified JavaFX runtime.
+Set the private test HOME's map tile URL to
+`http://127.0.0.1:18767/{z}/{x}/{y}.png` and run tiles.py in the
+isolated test namespace. Open a copy of the synthetic geo case under
+Xvfb and start the probe as the application's previous GUI smoke test
+does. The local fixture server is not a geographical basemap, and
+production offline mapping still requires suitable authorized local
+map tiles. The full native Guix build and integrated Zupt export remain
+pending.

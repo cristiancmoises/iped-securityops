@@ -248,14 +248,34 @@ public class MapCanvasOpenStreet extends AbstractMapCanvas {
         String layers_img = "data:image/png;base64," + Base64.getEncoder() //$NON-NLS-1$
                 .encodeToString(IOUtils.toByteArray(getClass().getResourceAsStream("layers.png"))); //$NON-NLS-1$
 
+        // WebEngine.loadContent has no reliable jar-relative base URI.
+        // Embed the audited, local Leaflet distribution and CSS image assets.
+        String leafletCss = IOUtils.toString(getClass().getResourceAsStream("leaflet-1.9.4/leaflet.css"), "UTF-8");
+        for (String image : new String[] {"layers.png", "layers-2x.png", "marker-icon.png", "marker-icon-2x.png", "marker-shadow.png"}) {
+            String path = "leaflet-1.9.4/images/" + image;
+            String encoded = "data:image/png;base64," + Base64.getEncoder()
+                    .encodeToString(IOUtils.toByteArray(getClass().getResourceAsStream(path)));
+            leafletCss = leafletCss.replace("images/" + image, encoded);
+        }
+        html = html.replace("{{leafletcss}}", leafletCss);
+        html = html.replace("{{leafletjs}}", IOUtils.toString(getClass().getResourceAsStream("leaflet-1.9.4/leaflet-src.js"), "UTF-8"));
+        html = html.replace("{{markerclustercss}}", IOUtils.toString(getClass().getResourceAsStream("MarkerCluster.css"), "UTF-8"));
+        html = html.replace("{{markerclusterdefaultcss}}", IOUtils.toString(getClass().getResourceAsStream("MarkerCluster.Default.css"), "UTF-8"));
+
         html = html.replace("{{layers_img}}", layers_img);
         html = html.replace("{{markerclusterjs}}", markerclusterjs);
         html = html.replace("{{leafletgeometryutil}}", leafletgeometryutil);
         html = html.replace("{{leafletarrowheads}}", leafletarrowheads);
 
-        String apikey = JMapOptionsPane.getGoogleAPIKey();
-        html = html.replace("{{googlemaps_scripts}}", "<script id=\"mapsapi\" src=\"https://maps.googleapis.com/maps/api/js?key=" + apikey + "\" async defer></script>\n"
-                + "<script src=\"https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js\"></script>");
+        // Only the explicitly selected Google tile provider needs Google scripts.
+        // The default/other map providers must not fetch executable CDN code.
+        if (url != null && url.contains("googleapis")) {
+            String apikey = JMapOptionsPane.getGoogleAPIKey();
+            html = html.replace("{{googlemaps_scripts}}", "<script id=\"mapsapi\" src=\"https://maps.googleapis.com/maps/api/js?key=" + apikey + "\" async defer></script>\n"
+                    + "<script src=\"https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js\"></script>");
+        } else {
+            html = html.replace("{{googlemaps_scripts}}", "");
+        }
 
         html = html.replace("{{tilelayer_script}}", "setTileServerUrl('" + url + "');");
 

@@ -3,19 +3,12 @@
 
 		<meta http-equiv="Content-type" content="text/html; charset=utf-8">
 
-		<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
-   integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI="
-   crossorigin=""/>
-
-		<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
-   integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM="
-   crossorigin=""></script>
-   
-        {{googlemaps_scripts}}   
-
-		<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" crossorigin=""></script>
-		<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" crossorigin=""></script>
-		<script>
+		<style>{{leafletcss}}</style>
+        <script>{{leafletjs}}</script>
+        {{googlemaps_scripts}}
+        <style>{{markerclustercss}}</style>
+        <style>{{markerclusterdefaultcss}}</style>
+        <script>
 		{{markerclusterjs}}
 		</script>
         <script>
