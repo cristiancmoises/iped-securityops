@@ -162,3 +162,43 @@ not six new Zupt exports. No source code, parser feature, isolation
 setting or JavaFX dependency was changed. The earlier SIGSEGV remains
 unexplained and the final isolated GUI export, complete native package
 and broader application regression tests remain outstanding.
+
+## Guava JRE dependency follow-up
+
+The parser implementation now declares Guava 33.8.0-jre instead of
+32.0.1-jre. The upstream 33.7.2 and 33.8.0 release notes describe
+collection hardening for CVE-2026-102554 and CVE-2026-118042,
+respectively. The JRE artifact is retained; the Android variant is not
+substituted. This change does not imply that cluster-wide or default
+branch vulnerability reports have been resolved.
+
+Seventeen Maven artifacts (including dependency POMs and parent POMs)
+were obtained from Maven Central, verified against the published SHA-256
+or SHA-1 where SHA-256 was unavailable, and transferred to the offline
+lab using a SHA-256 manifest. Existing artifacts were byte-compared
+before reuse.
+
+A fresh offline parser reactor compiled 432 production sources and 71
+test sources, including a temporary synthetic validation test. With
+the old dependency, the runtime version assertion failed as expected
+while the two synthetic browser model tests passed. After updating the
+declaration, nine RawStringParserTest checks plus all three synthetic
+validation checks passed (12 tests, zero failures, errors or skips).
+The runtime assertion and Surefire classpath confirmed the sole resolved
+Guava JAR was 33.8.0-jre. The synthetic model checks exercised null title
+handling, title and visit count preservation, and UTC timestamp
+formatting. No real browser histories or exploit payloads were used.
+
+The same offline reactor packaged successfully. SHA-256:
+
+- API: 0f345979fc7b9aefcd5dd6c274e1059b007ac37755dd1983ccf40bb226948efb
+- Utils: b8c78ce4ebe3feb2c49bab3b90bd5845007c13959cafccf5559be7745c6c0ed8
+- Parsers: 210100e0bf82557a8d0330b43d3b1ec4f8d21291cc4c51a92a89825d68f86da0
+
+All 12 previously verified synthetic RAW/E01 hashes remained unchanged.
+The complete application runtime, full parser test suite, Guix closure,
+final GUI export and advisory rescan are still outstanding. No new
+release or installer is qualified by this focused test.
+
+Upstream: https://github.com/google/guava/releases/tag/v33.8.0
+and https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94
