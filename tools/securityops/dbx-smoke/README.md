@@ -216,3 +216,30 @@ All six indexed input hashes matched. No real evidence was used.
 This is scoped regression evidence, not a native Guix or complete parser
 qualification. Indexed-object metadata, full-size budget boundaries and
 deleted-message extraction remain outside this test.
+
+## Indexed header and table admission
+
+Apply `dbx-indexed-admission.patch` after the tree patch. The fixed header
+and variable-length index table must fit the file and the legacy signed
+integer offset range before reading entries. Interpret the entry count as
+an unsigned byte. This is file-level admission only; it does not validate
+the extent of every indirect metadata field within its indexed object.
+
+```sh
+python3 generate_indexed_fixtures.py /path/to/new/indexed
+javac --release 17 -cp /path/to/patched-plugin.jar -d /path/to/test-classes VerifyDbxIndexed.java
+java -Xmx128m -cp /path/to/test-classes:/path/to/patched-plugin.jar VerifyDbxIndexed /path/to/new/indexed
+```
+
+On the offline CT167, the previous plugin failed the negative-offset
+assertion. The patched plugin passed the valid header, unsigned 128-entry
+table and three rejection cases. All four synthetic fixture hashes matched.
+Two separately compiled Java JARs were byte-identical:
+
+`9c5e4aebcaa8cab60854eae96b2e0ec692f5a93d07c38f059e1346fd28011e4b`
+
+The prior metadata, segment and tree regression checks also passed. The
+full-index log recorded eight items, four expected malformed-header
+exceptions, the synthetic mail Lucene verification marker and six unchanged
+input hashes. The outer exit-status receipt was not captured; these are
+observed verification markers, not a full native Guix qualification.

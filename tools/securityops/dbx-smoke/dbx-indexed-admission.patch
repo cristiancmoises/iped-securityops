@@ -1,0 +1,29 @@
+--- a/src/main/java/net/sf/oereader/OEIndexedInfo.java
++++ b/src/main/java/net/sf/oereader/OEIndexedInfo.java
+@@ -52,17 +52,24 @@
+ 	 *            index to start from
+ 	 */
+ 	public OEIndexedInfo(OEData data, int i) {
++		// The legacy getter clamps offsets. Admit the complete fixed header
++		// and index table before accessing either.
++		if (i < 0 || (long) i + 12 > data.length || (long) i + 12 > Integer.MAX_VALUE)
++			throw new IllegalArgumentException("DBX indexed header outside file");
+ 		marker = toInt4(data, i);
+ 		bodylength = toInt4(data, i + 4);
+ 		objectlength = toInt2(data, i + 8);
+-		entries = data.get(i + 10);
++		entries = data.get(i + 10) & 0xff;
+ 		changes = data.get(i + 11);
++		long tableEnd = (long) i + 12 + 4L * entries;
++		if (tableEnd > data.length || tableEnd > Integer.MAX_VALUE)
++			throw new IllegalArgumentException("DBX indexed table outside file");
+ 		indices = new IndexValue[entries];
+ 		for (int n = 0; n < entries; n++) {
+ 			int k = data.get(i + 12 + n * 4);
+ 			int v = toInt3(data, i + 13 + n * 4);
+ 			indices[n] = new IndexValue(k & 127, v, ((k >> 7) & 1) == 1);
+ 		}
+-		datapos = i + 12 + entries * 4;
++		datapos = (int) tableEnd;
+ 	}
+ }
