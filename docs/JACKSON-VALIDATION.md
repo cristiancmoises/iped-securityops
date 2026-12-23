@@ -348,3 +348,40 @@ its inputs referenced the intended patch. The full source repack,
 JavaFX build, Guix package closure and GUI-mediated Zupt export remain
 unqualified. No package installation or public binary distribution was
 performed.
+
+### LZ4 maintained dependency migration
+
+The deprecated net.jpountz.lz4:lz4:1.3 coordinate used by iped-utils
+was migrated to the maintained at.yawk.lz4:lz4-java:1.16.0
+([release](https://github.com/yawkat/lz4-java/releases/tag/v1.16.0)).
+The original LZ4 Java repository is archived. The maintained fork
+contains fixes described in the advisories for
+[CVE-2025-12183](https://github.com/advisories/GHSA-vqf4-7m7x-wgfc)
+and [CVE-2025-66566](https://github.com/yawkat/lz4-java/security/advisories/GHSA-cmp6-m4wj-q63q).
+This migration does not assert that every runtime dependency is
+free of vulnerabilities.
+
+The POM and JAR were obtained from Maven Central, verified against
+published SHA-256 hashes, and transferred to the offline lab.
+SHA-256 of the JAR:
+512cb85a9a0bc75c3b59ae469dd31506505924b48531a0ed3e1ba271cb2aee1e.
+
+A fresh offline parser reactor ran the nine RawStringParserTest checks,
+three existing synthetic Guava checks and three new Lz4RuntimeSyntheticTest
+checks. Two new checks exercise the actual Firefox session parser
+with generated JSON/LZ4 containing only a synthetic marker and an
+example.invalid URL, and the RandomFilterInputStream with a generated
+48 KiB repetitive stream. The input SHA-256 was preserved.
+With the original dependency, only the version pin assertion failed
+(15 tests, one expected failure). With the new coordinate, all 15
+passed, with zero failures, errors or skips. The resolved runtime
+test classpath contained only lz4-java-1.16.0.jar, not lz4-1.3.jar.
+
+Offline reactor packaging succeeded. The rebuilt Utils JAR SHA-256
+was 3393882dd31679b76e972936f30305cdf146f6dacaa069d4aebf05d8caf6257e;
+API and Parsers JAR hashes matched the previous Guava source build.
+All 12 synthetic image hashes passed again.
+
+The assembled GUI/runtime has not yet been migrated to this dependency;
+its classpath still contains the previous LZ4 JAR. Full Guix packaging,
+runtime integration, and broader regression testing remain pending.
