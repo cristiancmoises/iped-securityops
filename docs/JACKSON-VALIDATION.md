@@ -382,6 +382,26 @@ was 3393882dd31679b76e972936f30305cdf146f6dacaa069d4aebf05d8caf6257e;
 API and Parsers JAR hashes matched the previous Guava source build.
 All 12 synthetic image hashes passed again.
 
-The assembled GUI/runtime has not yet been migrated to this dependency;
-its classpath still contains the previous LZ4 JAR. Full Guix packaging,
-runtime integration, and broader regression testing remain pending.
+### LZ4 integrated offline runtime and report restoration
+
+A separate assembled candidate used the verified rebuilt Utils JAR and
+LZ4 1.16.0, with both executable and search application manifests
+updated and ZIP integrity checked. The earlier runtime was preserved.
+The unprivileged, loopback-only CT indexed the synthetic E01 case:
+29 items, 1,081,375 bytes, zero parsing exceptions, I/O read errors,
+timeouts or ignored items. The expected marker was found in the index.
+The class-load logs for indexing and report generation contained 54
+LZ4 class-load entries from the new JAR and none from lz4-1.3.jar.
+
+The selected synthetic item was exported to an HTML report and archived
+and restored with Zupt 5.2.12 using a fresh test recipient. All 1,251
+report files matched their SHA-256 manifest and the restored file count
+matched. The encrypted test archive SHA-256 was
+4c08a5524ab645f74ac7a676fd82e476a4ef207369297a247536fa2c0d319cf1.
+All 12 original synthetic images/segments matched their hashes again.
+
+Existing startup notices about optional external parsers and JPEG2000
+remain; this test does not qualify those components. GUI testing with
+this LZ4 candidate, GUI-mediated Zupt export, full source-native Guix
+packaging and the broader regression suite remain pending. No evidence
+outside the synthetic fixture was used and no binary was published.
