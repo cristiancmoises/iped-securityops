@@ -32,3 +32,26 @@ This is not a complete Geo module Maven or native Guix build. The older
 app candidate may still have transitive legacy dependencies. The full
 application (including JavaFX/WebKit, Geo view, index and Zupt)
 must be qualified on a compatible Java 17 runtime before distributing it.
+
+## Application indexing regression
+
+A fresh, isolated overlay of the existing private IPED application ran
+on Temurin 17.0.21.1 in CT167 (loopback only). The overlay kept the
+existing Geo JAR resources and UI classes, replaced the parser classes
+with the previously validated source-built classes, and used only Commons
+Text 1.15.0 (the older 1.10.0 link was retained outside the overlay).
+It did not modify the prior candidate.
+
+The full IPED processing log recorded seven indexed items from the two
+synthetic KML/GPX files; no parser exception was observed. Lucene contained
+both recognized document types and the embedded terms for point, folder,
+line and origin. JVM class-loading logs confirmed the Geo parser from
+the overlay JAR, GeoTools 35.2 and Commons Text 1.15.0. Both input SHA-256
+values remained unchanged. The outer exit receipt was not captured;
+the index itself, class origins and recorded hashes were checked
+independently.
+
+The earlier GUI/WebKit runs already used Java 17 with the qualified
+private JavaFX/native WebKit combination. That evidence does not replace
+a fresh integrated UI/Geo/Zupt acceptance test on this overlay.
+The entire application has not been rebuilt from native Guix inputs.
