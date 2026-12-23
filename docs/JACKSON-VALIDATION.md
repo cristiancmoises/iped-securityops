@@ -259,3 +259,29 @@ Approximately 16 GiB of space remained after the test. This validates
 the HTML report and CLI archive round trip for this updated laboratory
 candidate. It is not a new GUI export test, a complete native Guix
 build, a release approval, or a fix for the intermittent WebKit crash.
+
+### Guava graphical lifecycle follow-up
+
+The updated E01 case was copied to a separate lab directory.
+Using the existing offline Xvfb harness, three fresh Java processes
+with independent user homes selected the synthetic marker and
+requested normal window closure. The initial additional run showed
+the marker and close events, but its exit status was lost because
+the class-log collector exited early when no old Guava classes
+were found. It is not counted in the three verified runs.
+
+| Run | Exit | Marker | Normal close | JVM fatal logs | Guava 33.8.0 classes | Old Guava classes | JavaFX shutdown NPEs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 0 | 1 | 1 | 0 | 252 | 0 | 5 |
+| 3 | 0 | 1 | 1 | 0 | 252 | 0 | 5 |
+| 4 | 0 | 1 | 1 | 0 | 252 | 0 | 6 |
+
+All 12 synthetic source hashes passed again after the runs.
+This verifies the selected UI lifecycle in the Guava runtime; it
+does not establish a clean shutdown. JavaFX reported
+NullPointerException from GlassScene.updateSceneState after window
+closure in each run. The same signature was present in all six
+earlier baseline and Jackson/Log4j comparison logs (3 to 9 instances
+per run). Both this shutdown exception and the earlier native WebKit
+failure require further investigation. No sandbox setting was
+relaxed and no GUI-mediated Zupt export was attempted.
