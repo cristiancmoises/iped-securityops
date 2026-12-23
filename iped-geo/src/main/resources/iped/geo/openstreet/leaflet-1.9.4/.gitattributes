@@ -1,0 +1,4 @@
+# Preserve verified release bytes, including CRLF line endings.
+leaflet-src.js -text
+leaflet.css -text
+LICENSE -text
