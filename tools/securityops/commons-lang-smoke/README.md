@@ -1,0 +1,43 @@
+# Commons Lang 2 migration (partial)
+
+The Apache Commons Lang [3.18.0 release notes](https://commons.apache.org/proper/commons-lang/changes.html)
+identify the iterative ClassUtils change for CVE-2025-48924. The candidate
+already manages 3.18.0. The current upstream release is newer (3.22.0);
+this patch uses the existing offline-qualified 3.18.0 to isolate the API
+migration rather than mixing an independent version upgrade.
+
+Run the legacy/new API comparison in the isolated lab using only the
+explicit pre-existing Lang 2.6, Lang3 3.18.0 and Commons Text 1.10.0 JARs:
+
+```sh
+javac -encoding UTF-8 -cp "$LANG2:$LANG3:$TEXT" LangSemantics.java
+java -cp ".:$LANG2:$LANG3:$TEXT" LangSemantics
+```
+
+Observed 2026-12-23 in CT167: comparison passed for byte slices, indices,
+primitive/object arrays, blank detection, paths, JavaScript string escaping
+(including Unicode and special characters), and operating-system detection.
+Fifteen of sixteen migrated source files were independently compiled
+against the current candidate classpath without legacy Lang2. 32 produced
+classes have no legacy Lang2 constant-pool references. GeofileParser still
+requires the older GeoTools/JTS API, unavailable in this worker; it remains
+unchanged and its old dependency is now explicitly declared only in the
+Geo module. Do not remove the legacy JAR from the full runtime before the
+remaining module is rebuilt. Some older prebuilt app classes also need a
+full rebuild; this is not a CVE-closure claim.
+
+The earlier qualified Tika/Telegram private offline overlays were kept for
+a six-module Maven reactor. Nine RawStringParser tests passed. The new
+parser JAR SHA-256:
+`7e43e432d3aa5ec4928f5a9add0dc2553d59317777b5180d46222f785c4b253a`.
+All class files in this JAR were checked for legacy Lang2 references.
+A broad upstream test attempt invoked a downloader, which failed on the
+offline CT; that run was stopped and the targeted synthetic suite was used
+instead. No network or source dependency checks were relaxed.
+
+A copy of the runtime using the new parser indexed 29 items from the
+read-only synthetic multi-segment E01, with zero parser exceptions, read
+errors or timeouts; the indexed marker and all 12 original image/segment
+hashes were verified. This proves the tested parser regression, not a full
+application rebuild, production deployment or remediation of every
+transitive dependency.

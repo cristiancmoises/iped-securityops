@@ -1036,3 +1036,18 @@ No auto-registration or production parser changes: only single-tile
 8-bit sRGB JP2 is qualified in this test, not other JPX variants. Native
 sandbox, aggregate limits, license-audited Guix closure and complete
 index/GUI regressions remain open.
+
+### 2026-12-23: partial Commons Lang 2 API migration
+
+Fifteen of sixteen direct source consumers migrated to the existing Lang3
+3.18.0 / Commons Text APIs and compiled without the legacy library.
+Comparison of the concrete utility methods passed; 32 rebuilt classes and
+the offline Maven-built parser JAR contained no legacy Lang2 class
+references. Six Maven modules and nine targeted synthetic tests passed;
+an E01 regression indexed 29 items without parser/read errors or timeouts,
+marker and all 12 original hashes unchanged. GeofileParser and the
+prebuilt app/runtime dependency remain until the GeoTools compatibility
+and full build are qualified. Therefore CVE-2025-48924 is not yet closed
+for the complete application. See [test details](../tools/securityops/commons-lang-smoke/README.md).
+Landlock ABI query returned EOPNOTSUPP in the existing CT; the experimental
+JPEG2000 reader remains test-only with no security policy changes.
