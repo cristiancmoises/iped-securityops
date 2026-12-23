@@ -1,0 +1,92 @@
+diff --git a/src/main/java/dpf/sp/gpinf/indexer/parsers/OutlookDBXParserImpl.java b/src/main/java/dpf/sp/gpinf/indexer/parsers/OutlookDBXParserImpl.java
+index 28502b3..cf93d29 100644
+--- a/src/main/java/dpf/sp/gpinf/indexer/parsers/OutlookDBXParserImpl.java
++++ b/src/main/java/dpf/sp/gpinf/indexer/parsers/OutlookDBXParserImpl.java
+@@ -76,7 +76,8 @@ public class OutlookDBXParserImpl extends AbstractParser {
+ 		OEReader oeReader = new OEReader();
+ 		try {
+ 			TikaInputStream tis = TikaInputStream.get(input, tmp);
+-			oeReader.open(tis.getFile());
++			if (!oeReader.open(tis.getFile()))
++				throw new TikaException("Invalid or truncated Outlook Express DBX header");
+ 
+ 			if (extractor.shouldParseEmbedded(metadata))
+ 				if (oeReader.open && oeReader.header.rootnodeEntries > 0) {
+@@ -91,8 +92,11 @@ public class OutlookDBXParserImpl extends AbstractParser {
+ 			throw new TikaException("OutlookDBXParser Interrupted", e);
+ 
+ 		} finally {
+-			oeReader.close();
+-			tmp.close();
++			try {
++				oeReader.close();
++			} finally {
++				tmp.close();
++			}
+ 		}
+ 
+ 		xhtml.endDocument();
+diff --git a/src/main/java/net/sf/oereader/OEReader.java b/src/main/java/net/sf/oereader/OEReader.java
+index 1565e06..97a6f08 100644
+--- a/src/main/java/net/sf/oereader/OEReader.java
++++ b/src/main/java/net/sf/oereader/OEReader.java
+@@ -58,20 +58,35 @@ public class OEReader {
+ 	 * @throws IOException
+ 	 */
+ 	public boolean open(File file) throws IOException {
+-		if (file != null) {
+-			data = new OEData(file);
+-		} else
++		close();
++		if (file == null)
+ 			return false;
+ 
+-		if (data == null)
+-			return false;
+-
+-		header = new OEFileHeader(data);
+-		if (!header.checkMagic(data))
+-			return false;
+-		info = new OEFileInfo(header.type, data, 0x24bc);
+-		open = true;
+-		return true;
++		data = new OEData(file);
++		try {
++			// OEFileHeader describes a fixed header ending at 0x24bc.
++			// Do not let OEData's legacy clamping substitute bytes for a
++			// truncated header or the first FileInfo fields.
++			final int infoOffset = 0x24bc;
++			if (data.length < infoOffset + 4L)
++				return false;
++			header = new OEFileHeader(data);
++			if (!header.checkMagic(data))
++				return false;
++			if ("FolderDB".equals(header.type) && data.length < infoOffset + 12L)
++				return false;
++			if ("MessageDB".equals(header.type)
++					&& data.get(infoOffset) == 1 && data.get(infoOffset + 1) == 0
++					&& data.get(infoOffset + 2) == 0 && data.get(infoOffset + 3) == 0
++					&& data.length < infoOffset + 0x106L)
++				return false;
++			info = new OEFileInfo(header.type, data, infoOffset);
++			open = true;
++			return true;
++		} finally {
++			if (!open)
++				close();
++		}
+ 	}
+ 
+ 	/**
+@@ -83,7 +98,10 @@ public class OEReader {
+ 		header = null;
+ 		info = null;
+ 		open = false;
+-		data.close();
++		OEData previous = data;
++		data = null;
++		if (previous != null)
++			previous.close();
+ 	}
+ 
+ 	private ArrayList<OEMessageInfo> tree_Messages(OEData data, OETree t) {

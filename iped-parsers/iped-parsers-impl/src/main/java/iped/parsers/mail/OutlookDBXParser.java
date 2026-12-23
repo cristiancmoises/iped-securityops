@@ -60,13 +60,16 @@ public class OutlookDBXParser extends AbstractParser {
     public void parse(InputStream stream, ContentHandler handler, Metadata metadata, ParseContext context)
             throws IOException, SAXException, TikaException {
 
-        EmbeddedDocumentExtractor extractor = context.get(EmbeddedDocumentExtractor.class,
-                new ParsingEmbeddedDocumentExtractor(context));
+        EmbeddedDocumentExtractor previous = context.get(EmbeddedDocumentExtractor.class);
+        EmbeddedDocumentExtractor extractor = previous != null ? previous : new ParsingEmbeddedDocumentExtractor(context);
         EmbeddedDocumentExtractorDecorator eded = new EmbeddedDocumentExtractorDecorator(extractor);
 
         context.set(EmbeddedDocumentExtractor.class, eded);
-        parserImpl.parse(stream, handler, metadata, context);
-        context.set(EmbeddedDocumentExtractor.class, extractor);
+        try {
+            parserImpl.parse(stream, handler, metadata, context);
+        } finally {
+            context.set(EmbeddedDocumentExtractor.class, previous);
+        }
 
     }
 

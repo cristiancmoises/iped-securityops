@@ -75,3 +75,32 @@ recursive tree processing lacks an explicit visited-node bound.
 Malformed, cyclic and large structures must be qualified and hardened
 before production. The plugin runs only in the isolated laboratory;
 no laptop installation, native Guix package or release is claimed.
+
+## Header admission and extractor-context regression
+
+Apply `dbx-header-admission.patch` to the exact p6 source commit above
+before the offline compilation. The patch rejects a truncated fixed header,
+missing FileInfo prefix, and insufficient MessageDB FileInfo bytes when the
+initial marker is present; it makes closing a never-opened or rejected reader
+safe, propagates the unsuccessful open as a TikaException, and closes the
+Tika temporary resources even if the reader close fails. IPED's wrapper now
+restores the original extractor (including an absent extractor) in `finally`.
+
+`generate_invalid_headers.py` creates four small synthetic input fixtures.
+Run `VerifyDbxHeader.java` with the real Tika classpath, the patched plugin
+and the compiled revised IPED wrapper before the baseline JARs on the
+classpath. The existing `VerifyDbx.java` checks the positive and empty
+containers using the same classpath. The original parser silently accepted
+all four malformed headers, changed absent extractor contexts and could not
+close an unopened reader. The revised parser rejects all four, restores the
+extractor context on failure, passes positive/empty extraction, and leaves
+all six input SHA-256 hashes intact. Pinned p6 source was patched and compiled
+twice offline in CT167; both resulting JARs had SHA-256:
+
+`beefe70f719174427318ab5b838512dce74dda8528b128fcf8397abcd2805c16`
+
+This is direct parser qualification, not a new full IPED index or Guix
+package qualification. Noncanonical magic fields, corrupt tree/segment
+pointers, unterminated metadata strings and resource budgets still require
+separate tests. Deleted extraction remains disabled; no plugin binary is
+published and no real evidence was used.
