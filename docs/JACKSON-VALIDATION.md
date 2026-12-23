@@ -730,3 +730,14 @@ evidence hashes remained intact. Shared BouncyCastle, OkHttp and
 Kotlin dependency alignment is still required before applying
 the integrated POM change. No exploit reproduction or external
 S3 service was used. No release.
+
+### BouncyCastle 1.87 compatibility candidate (2026-12-23)
+
+The [aligned 1.87 candidate and patch](../tools/securityops/bouncycastle/README.md)
+passed the real IPED certificate parser for six synthetic DER, PEM
+and PKCS7 cases with standard and nested OtherName values, CMS
+verification, HMAC and an EIP-55 test vector. Source-built MinIO
+loopback operations passed against the aligned four-module family.
+All original synthetic evidence hashes remained intact. The
+source compatibility patch needs the corresponding Maven
+dependency alignment; the existing POM/runtime remains unchanged.
