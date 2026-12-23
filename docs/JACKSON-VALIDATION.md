@@ -451,3 +451,32 @@ engine reactor and assembled runtime have not yet been rebuilt or
 tested with these pins; the previously noted PhotoDNA licensing
 blocker remains. No binary distribution or production approval is
 implied.
+
+### JDBC integrated runtime, report and GUI regression
+
+A separate assembled runtime replaced only the two JDBC pool JARs;
+both application manifests were updated and ZIP CRC verified. The old
+runtime was retained. The restrictive whitelist setting was enabled
+only in the test JVMs, not in any installed profile.
+
+On the unprivileged, loopback-only CT, E01 indexing completed with 29
+items, 1,081,375 bytes, zero parse exceptions, I/O read errors,
+timeouts or ignored items, and the expected synthetic marker.
+The HTML report was generated and encrypted/restored with Zupt
+5.2.12 and a fresh test recipient. All 1,251 report files matched
+their SHA-256 manifest and restored count. Archive SHA-256:
+b2a51e03a9cac85a5b4ad6a84fc21e6161b58eb86b784bb3d74f1f669be45c5c.
+The index and report JVM class logs contained 484 c3p0 0.15.1 and
+475 mchange 0.7.1 class-load entries; neither old version was loaded.
+
+Three further fresh GUI runs selected the expected marker and closed
+normally (all exit 0), with the source-built WebKit and patched
+GlassScene loaded, no JVM fatal log or shutdown NPE. Their c3p0 class
+load counts were 242, 242 and 243; mchange counts were 238 each.
+Neither old library was loaded. All 12 original synthetic images
+remained unchanged by SHA-256.
+
+This qualifies the tested assembled runtime paths, not the full
+source-built engine or Guix closure. The prior intermittent native
+WebKit crash is not considered conclusively resolved. GUI-mediated
+Zupt export and the full engine source build remain pending.
