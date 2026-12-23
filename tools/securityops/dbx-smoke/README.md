@@ -115,3 +115,33 @@ or production qualification. Noncanonical magic fields, corrupt tree/segment
 pointers, unterminated metadata strings and resource budgets still require
 separate tests. Deleted extraction remains disabled; no plugin binary is
 published and no real evidence was used.
+
+## Bounded metadata reads
+
+After applying the header-admission patch, apply
+`dbx-metadata-bounds.patch` to the same pinned p6 source. Validate offsets
+before accessing the legacy clamping getter, scan at most 1 MiB per string
+in bounded chunks, and reject missing terminators rather than silently
+producing empty metadata or continuing past the end of the file. Preserve
+legacy byte-to-character mapping and the subject's Windows-1252 decoding.
+This deliberately rejects abnormally large metadata; it does not yet
+validate all indexed-object or tree/segment boundaries.
+
+```sh
+python3 generate_metadata_fixtures.py /path/to/new/metadata
+javac --release 17 -encoding UTF-8 -cp /path/to/patched-plugin.jar -d /path/to/test-classes VerifyDbxMetadata.java
+java -Xmx128m -cp /path/to/test-classes:/path/to/patched-plugin.jar VerifyDbxMetadata /path/to/new/metadata
+```
+
+In the offline CT167 regression, the baseline failed on a negative offset
+(checked by a strict synthetic reader). The patch passed valid ASCII,
+Windows-1252 and empty values; negative/end offsets, unterminated values
+and over-budget strings were rejected. All five metadata-snippet SHA-256
+values matched. Two offline Java builds gave identical plugin JARs:
+
+`54307bab13091f412f2cffa1f6edd6ea38d0884cacde9745811370d8dbcdc849`
+
+The pre-existing positive/empty and four invalid-header direct wrapper
+checks also passed with the new plugin; their six original hashes matched.
+No new full-index validation is claimed for this metadata patch; recursive
+tree, indexed object and segment limits still require separate qualification.

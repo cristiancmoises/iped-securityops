@@ -1,0 +1,72 @@
+--- a/src/main/java/net/sf/oereader/OEBase.java
++++ b/src/main/java/net/sf/oereader/OEBase.java
+@@ -1,6 +1,7 @@
+ package net.sf.oereader;
+ 
+-import java.io.UnsupportedEncodingException;
++import java.io.ByteArrayOutputStream;
++import java.nio.charset.Charset;
+ 
+ /**
+  * Base class which all other classes inherit; contains a number of functions to
+@@ -98,27 +99,42 @@
+ 	 *            index to start from
+ 	 * @return {@link java.lang.String String} containing the read data string
+ 	 */
+-	protected String toString(OEData data, int i) {
+-		String ret = "";
+-		for (int x = i; data.get(x) != 0; x++) {
+-			ret += (char) data.get(x);
++	// Metadata is bounded independently of file size. Legacy OEData getters
++	// clamp invalid offsets, so explicitly validate the range before each read.
++	private static final int MAX_METADATA_BYTES = 1024 * 1024;
++
++	private byte[] readMetadataString(OEData data, int i) {
++		if (i < 0 || (long) i >= data.length)
++			throw new IllegalArgumentException("DBX metadata offset outside file");
++		long end = Math.min(data.length, Math.min((long) Integer.MAX_VALUE,
++				(long) i + MAX_METADATA_BYTES));
++		ByteArrayOutputStream result = new ByteArrayOutputStream();
++		for (long offset = i; offset < end;) {
++			int count = (int) Math.min(8192L, end - offset);
++			byte[] chunk = data.get((int) offset, count);
++			if (chunk.length != count)
++				throw new IllegalArgumentException("Unreadable DBX metadata");
++			for (int n = 0; n < chunk.length; n++) {
++				if (chunk[n] == 0) {
++					result.write(chunk, 0, n);
++					return result.toByteArray();
++				}
++			}
++			result.write(chunk, 0, chunk.length);
++			offset += count;
+ 		}
+-		return ret;
++		throw new IllegalArgumentException("Unterminated or oversized DBX metadata");
+ 	}
+ 
+-	protected String toString2(OEData data, int i) {
+-		int j = i;
+-		for (int x = i; x < data.length; x++)
+-			if (data.get(x) == 0) {
+-				j = x;
+-				break;
+-			}
+-
+-		try {
+-			return new String(data.get(i, j - i), "windows-1252");
++	protected String toString(OEData data, int i) {
++		byte[] bytes = readMetadataString(data, i);
++		StringBuilder result = new StringBuilder(bytes.length);
++		for (byte value : bytes)
++			result.append((char) value); // Preserve legacy byte-to-char mapping.
++		return result.toString();
++	}
+ 
+-		} catch (UnsupportedEncodingException e) {
+-			return "";
+-		}
++	protected String toString2(OEData data, int i) {
++		return new String(readMetadataString(data, i), Charset.forName("windows-1252"));
+ 	}
+ }
