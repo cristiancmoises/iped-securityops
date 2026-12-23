@@ -706,3 +706,15 @@ matched; there was no Guix package build. The recipe still uses
 explicit checksum-pinned bootstrap compiler JARs, so a complete
 source-only dependency closure and actual isolated Guix build
 remain pending.
+
+### Declarative LZ4 Java/JNI package candidate (2026-12-23)
+
+The [LZ4 Guix candidate](../tools/securityops/guix-lz4/README.md)
+includes the reusable offline build script and immutable origins.
+Two independent script executions in CT167 reproduced the earlier
+JAR and JNI library hashes exactly; the embedded native load,
+safe decoding, high compression, XXHash32/64 and 12 original
+synthetic evidence hashes passed. Two Guix derivation evaluations
+matched. These are isolated script and derivation checks, not an
+actual Guix build or proof of a full source-only dependency
+closure. No binary publication or laptop installation.
