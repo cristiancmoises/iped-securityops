@@ -556,3 +556,46 @@ Integrated index/report/GUI regression using this exact pair
 remains pending. PhotoDNA redistribution and GUI-export isolation
 gates remain unchanged. No candidate was published as a binary
 or installed in the laptop profile.
+
+### Integrated regression with the source-compiled JDBC libraries
+
+The 2026-12-23 follow-up used a separate assembled candidate on
+CT167 with the exact two source-built JDBC JARs above. The reference
+runtime and the previous test output were retained. Both JARs
+passed ZIP CRC and SHA-256 checks before use. The full index and
+report JVMs used the strict whitelist property. Neither optional
+compile-only input (Typesafe Config and Log4j compatibility bridge)
+was added to this assembled runtime, as the tested path did not
+require them.
+
+E01 indexing of the synthetic corpus completed with 29 items,
+1,081,375 bytes, zero parsing exceptions, I/O read errors,
+timeouts or ignored items; marker.txt was found. The report was
+generated and encrypted/restored with Zupt 5.2.12 with a fresh
+synthetic test recipient. All 1,251 original report files and
+1,251 restored files matched the manifest by SHA-256; archive
+SHA-256:
+ed2e0a04478110f073cbb551488828c8ac5ba33568dc43a0ee4364fe1c0de083.
+
+The index and report JVM logs showed 484 c3p0 and 475 mchange
+class-load entries from the newly assembled runtime, no old
+versions. Both JAR hashes also matched in the generated case
+and the separate GUI case. Three fresh GUI runs selected the
+synthetic marker and closed normally (exit 0, no fatal logs,
+no shutdown NPE); source WebKit and patched GlassScene were loaded.
+Each GUI run loaded 242 c3p0 and 238 mchange class entries from
+the verified case JARs, with no old versions. The original
+12 synthetic image/segment SHA-256 checks passed again.
+
+Static javap inspection of the seven vendor-only mchange $1
+class entries found ACC_SYNTHETIC on all seven. This clarifies the
+inventory difference without asserting byte equivalence with
+the vendor artifact.
+
+These results validate the exercised runtime paths using the
+source-compiled pair. They do not establish coverage of all
+external parsers (startup still reported unavailable external
+parser tools and JPEG2000 support), full offline Guix package
+reproducibility, or elimination of the earlier intermittent
+WebKit crash. PhotoDNA licensing and the fail-closed GUI exporter
+remain unresolved. No installation, release or main-branch change.
