@@ -202,3 +202,37 @@ release or installer is qualified by this focused test.
 
 Upstream: https://github.com/google/guava/releases/tag/v33.8.0
 and https://github.com/google/guava/security/advisories/GHSA-xxph-c9ww-hj94
+
+## Guava integrated offline indexing smoke test
+
+The source-built parser module identified above was used with the
+existing isolated Jackson 2.18.11 / Log4j 2.25.6 candidate. In a separate
+laboratory runtime, both application classpath manifests were aligned
+to Guava 33.8.0-jre, failureaccess 1.0.3, jspecify 1.0.1,
+error_prone_annotations 2.52.0 and j2objc-annotations 3.1.
+The established listenablefuture artifact remained unchanged.
+A first run stopped because a verified dependency was not readable
+by the unprivileged runtime user; a fresh lab runtime copied the
+verified inputs without weakening the source directory permissions.
+The earlier attempts and artifacts were preserved.
+
+Under the existing unprivileged, loopback-only CT167 configuration:
+
+- The E01 synthetic image indexed successfully (exit 0, 29 items,
+  1,081,375 bytes processed).
+- The existing index inspection confirmed the synthetic marker file.
+- Class loading logs recorded 376 classes from Guava 33.8.0-jre
+  and 217 classes from the rebuilt parser JAR. No class was recorded
+  from Guava 32.0.1-jre.
+- Processing statistics recorded zero parsing exceptions, timeouts
+  and ignored items.
+- All 12 original synthetic RAW/E01 hashes passed before and after
+  processing.
+
+The test ran against a mixed laboratory runtime, not a complete native
+Guix build. No additional HTML report, GUI export or Zupt round trip
+was attempted on this candidate: the test left less than 2 GiB of
+available storage in the dedicated 24 GiB CT. The previous separate
+Zupt and GUI results remain evidence for their earlier candidates
+only. No assertion is made that the intermittent WebKit failure has
+been fixed.
