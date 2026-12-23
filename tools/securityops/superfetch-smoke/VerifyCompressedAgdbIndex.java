@@ -8,7 +8,10 @@ import org.apache.lucene.store.FSDirectory;
 
 public final class VerifyCompressedAgdbIndex {
     public static void main(String[] args) throws Exception {
-        Set<String> expected = Set.of("AgMemo.db", "AgMem0.db", "AgMemB0.db", "AgMam.db");
+        boolean signature = args.length == 2 && "--signature".equals(args[1]);
+        String memo = signature ? "VistaFixture.bin" : "AgMemo.db";
+        String mem0 = signature ? "Win7Fixture.bin" : "AgMem0.db";
+        Set<String> expected = Set.of(memo, mem0, "AgMemB0.db", "AgMam.db");
         try (var dir = FSDirectory.open(Path.of(args[0]));
              var reader = DirectoryReader.open(dir)) {
             var recognised = new HashSet<String>();
@@ -27,7 +30,7 @@ public final class VerifyCompressedAgdbIndex {
             var markerFiles = new HashSet<String>();
             for (var hit : searcher.search(query, 100).scoreDocs)
                 markerFiles.add(searcher.doc(hit.doc).get("name"));
-            if (!markerFiles.containsAll(Set.of("AgMemo.db", "AgMem0.db")))
+            if (!markerFiles.containsAll(Set.of(memo, mem0)))
                 throw new AssertionError("Missing executable marker: " + markerFiles);
             System.out.println("IPED_AGDB_COMPRESSED_INDEX_PASS");
         }

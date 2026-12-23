@@ -128,9 +128,19 @@ javac --release 17 -cp "/path/to/candidate/lib/*" -d /path/to/test-classes Verif
 LC_ALL=C.UTF-8 java -cp "/path/to/test-classes:/path/to/candidate/lib/*" VerifyCompressedAgdbIndex /path/to/test-case/iped/index
 ```
 
-A separate run renamed MEMO and MEM0 to .bin: both were classified as
-application/octet-stream, not SuperFetch, in this runner. Do not
-claim signature-only detection passed. Existing detection rules were
-not changed, and MAM magic remains disabled. This small test does
-not cover backreferences, multiple compressed chunks, real evidence,
-memory-leak qualification or a complete Guix package.
+A separate run renamed MEMO and MEM0 to VistaFixture.bin and
+Win7Fixture.bin. The initial runner classified them as
+application/octet-stream because its private validation profile had
+`processFileSignatures = false`. A new isolated copy of that profile,
+with only `processFileSignatures = true`, correctly classified both
+by their existing magic signatures. Both marker searches and the
+four original hashes passed; the run indexed five items with zero
+timeouts, parsing exceptions or I/O read errors.
+
+Use the same index verifier with the optional `--signature` argument
+for the renamed inputs. Both verifier modes were tested against their
+respective case indexes. Existing detection rules were not changed,
+and MAM magic remains disabled; MEM\xb0 and MAM\x84 were identified
+by their Ag*.db names. This small test does not cover backreferences,
+multiple compressed chunks, real evidence, memory-leak qualification
+or a complete Guix package.
