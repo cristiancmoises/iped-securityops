@@ -87,7 +87,50 @@ LC_ALL=C.UTF-8 java -cp "/path/to/test-classes:/path/to/candidate/lib/*" VerifyA
 
 The known filename glob remains; the historical disabled MAM signature
 was not enabled. This is a scoped source-built and functional test of
-the uncompressed fixture, **not** qualification of compressed MEM/MAM
-variants, all SuperFetch database types, a production release, or a
-completed native Guix package. A separately pinned, license-audited
+the uncompressed fixture, **not** qualification of all SuperFetch
+database types, a production release, or a completed native Guix package. A separately pinned, license-audited
 declarative package and broader tests are still required.
+
+## Compressed, literal-only synthetic acceptance
+
+Generate four positive and four deliberately truncated files:
+
+```sh
+python3 generate_compressed_fixture.py /path/to/new/compressed
+```
+
+The MEMO fixture uses a LZNT1 compressed chunk of literal tokens; MEM0,
+MEM\xb0 and MAM\x84 use an XPRESS Huffman codebook with literal symbols
+only. The format-specific inner headers and entry sizes follow the
+pinned upstream source. The four positive files each returned exit 0
+and one source with the same agdbinfo executable. MEMO and MEM0 also
+returned the invented executable name SYNTH-TEST.EXE. The two newer
+formats did not expose an executable name for these minimal records.
+All four truncated inputs returned exit 1. All eight hashes remained
+identical. The generated positive hashes are:
+
+| Input | SHA-256 |
+|---|---|
+| AgMemo.db | 55e86ba00b8aec74b34da345e37669fe528806691407242b445521532b9ad583 |
+| AgMem0.db | 3f440d0f764815fca1b6fba810f3499e312812a18fcccd0966054992120bce71 |
+| AgMemB0.db | 45a0c05f40395ba5ab2f13d333eaf0b4ab51e736a33d76d418839f512b7ebee5 |
+| AgMam.db | 059b5bd2dc85463dae8e82c196085a067e90104316851442aa6973d3a4748659 |
+
+In the offline CT167 candidate, processing the four positive files
+under the Ag*.db names indexed five items (including their directory)
+with zero parsing exceptions, I/O errors or timeouts. All four were
+classified as application/x-superfetch; the two marker searches
+returned the respective MEMO and MEM0 files. All original hashes
+matched afterward. The standalone verifier passed against that index.
+
+```sh
+javac --release 17 -cp "/path/to/candidate/lib/*" -d /path/to/test-classes VerifyCompressedAgdbIndex.java
+LC_ALL=C.UTF-8 java -cp "/path/to/test-classes:/path/to/candidate/lib/*" VerifyCompressedAgdbIndex /path/to/test-case/iped/index
+```
+
+A separate run renamed MEMO and MEM0 to .bin: both were classified as
+application/octet-stream, not SuperFetch, in this runner. Do not
+claim signature-only detection passed. Existing detection rules were
+not changed, and MAM magic remains disabled. This small test does
+not cover backreferences, multiple compressed chunks, real evidence,
+memory-leak qualification or a complete Guix package.
