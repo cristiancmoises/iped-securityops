@@ -50,7 +50,7 @@
     </mime-type>
 
 	<mime-type type="application/x-superfetch">
-		<_comment>Windows EVT Log</_comment>
+		<_comment>Windows SuperFetch database</_comment>
     	<magic priority="40">
     		<match value="MEMO" type="string" offset="0"/>
       		<match value="MEM0" type="string" offset="0"/>

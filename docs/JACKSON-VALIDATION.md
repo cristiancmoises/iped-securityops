@@ -1097,3 +1097,17 @@ synthetic images/segments remained intact. The prior runtime was not
 modified. CXF and JSONIC still contain Spring class references in
 untested paths. The scope is limited to this validated forensic flow;
 auxiliary parsers and full native Guix build remain separate gates.
+
+### 2026-12-23: SuperFetch external parser source proof
+
+The experimental libagdb/agdbinfo 20261223 source commit and all 14
+dependencies were pinned and built offline. Fourteen input-free upstream
+unit executables passed. Two invented uncompressed databases were accepted,
+including the synthetic executable name; a truncated copy was rejected;
+all original hashes matched. Existing SuperFetch filename detection and
+the external parser indexed both positive inputs as application/x-superfetch,
+with 3 items including the parent, zero timeouts, parser exceptions or
+read errors, and a successful Lucene search for the marker.
+[Reproduction, source pins and limitations](../tools/securityops/superfetch-smoke/README.md).
+The upstream source is experimental and the MAM signature and compressed
+formats remain unqualified; no release or Guix package is claimed.
