@@ -130,3 +130,35 @@ parser tests, dependency advisory scan, or final GUI export path.
 
 Upstream release information:
 https://logging.apache.org/log4j/2.x/download.html
+
+## Paired normal-close repeatability (2026-12-23 UTC)
+
+Three fresh processes of the previous lab runtime and three of the
+source-module/Jackson/Log4j candidate ran sequentially in the same
+unprivileged, network-disconnected Linux laboratory. Each started with
+a fresh writable user home, the same Java 17 and JavaFX binaries, an
+isolated Xvfb display, software rendering and the same application
+launch policy. The previous and current pre-indexed cases came from
+the same synthetic evidence; their generated FileList.csv files were
+not byte-identical, but the selected marker had identical size,
+MD5 and SHA-1 in both. This is a paired application smoke test, not a
+controlled benchmark or a proof of identical index output.
+
+Each process located and selected the synthetic marker, waited six
+seconds, and dispatched the ordinary window-closing event. The results
+were:
+
+| Runtime | Fresh processes | Marker selected | Normal close | Exit 0 | New JVM fatal logs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Previous lab runtime | 3 | 3 | 3 | 3 | 0 |
+| Source-module/Jackson/Log4j candidate | 3 | 3 | 3 | 3 | 0 |
+
+Process output and a separate JVM fatal-error file pattern were retained
+per run. All 12 original synthetic RAW/E01 files or segments matched
+their original SHA-256 manifest before and after the six runs.
+
+These results add six integrated GUI process runs to the earlier two,
+not six new Zupt exports. No source code, parser feature, isolation
+setting or JavaFX dependency was changed. The earlier SIGSEGV remains
+unexplained and the final isolated GUI export, complete native package
+and broader application regression tests remain outstanding.
