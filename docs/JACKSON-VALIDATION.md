@@ -741,3 +741,57 @@ loopback operations passed against the aligned four-module family.
 All original synthetic evidence hashes remained intact. The
 source compatibility patch needs the corresponding Maven
 dependency alignment; the existing POM/runtime remains unchanged.
+
+### Combined MinIO, BouncyCastle and compression runtime (2026-12-23)
+
+With the explicitly authorized enlargement of CT167 to 64 GiB,
+a separate candidate runtime was assembled from the preceding
+LZ4/JDBC/Jackson/Log4j/Guava runtime. The source-built MinIO 8.6.0
+JAR and four aligned BouncyCastle 1.87 JARs replaced the older
+copies; OkHttp JVM 5.1.0, Okio JVM 3.15.0, Kotlin stdlib 2.2.0,
+Commons Compress 1.28.0, Codec 1.19.0, IO 2.20.0 and Snappy
+1.1.10.7 were selected. Commons Compress's published POM requires
+Codec 1.19.0 and IO 2.20.0; both artifacts matched their official
+Maven SHA-1 sidecars, with SHA-256:
+- commons-codec-1.19.0.jar:
+  5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f
+- commons-io-2.20.0.jar:
+  df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72
+
+The new candidate's unsigned launcher and search-app manifests
+were rewritten for the updated library names; the preceding
+runtime was not altered. The certificate patch was compiled
+and inserted into the candidate parser JAR only
+(SHA-256 9fc9281fc9f50d375b43ce374172300b6d1e7fd2fec212665245f3776bcf33a8).
+Packaged CertificateParser and MinIO probes passed using only
+the candidate runtime, with the expected class-load paths.
+
+The E01 run indexed 29 items, 1,081,375 processed bytes, with
+zero timeouts, parsing exceptions, I/O read errors, or ignored
+items; the marker was found. The HTML report and Zupt 5.2.12
+round trip restored exactly 1,250 files, each matching SHA-256
+(archive SHA-256
+094805b5cb9b0b529121d1c4495e412021d2cc0ec68132939a271f4a992c137b).
+The previous report had 1,251 files; a file-name comparison
+showed only 13 replaced old library files versus 12 new ones
+(the separate obsolete Kotlin stdlib-common was not needed).
+No report content path was missing by that comparison.
+
+Three GUI cycles opened the marker and closed normally, loading
+the source-built WebKit. No fatal JVM log or shutdown
+NullPointerException was observed. JVM class logs across index,
+report, packaged probes and all three GUI runs had zero loads
+from the 13 replaced old JARs; the generated index, report, and
+GUI case library inventories contained the 12 new JARs and
+none of the 13 old JARs. Packaged MinIO probes loaded the new
+client, OkHttp, Okio, Kotlin and BC classes; the E01, report and
+GUI loaded the new BC provider, compression, Codec and IO
+classes. All 12 original synthetic evidence hashes passed.
+The container remained unprivileged and loopback-only, with
+24 GiB free after these tests.
+
+This validates the exercised combined runtime paths, not a
+complete Maven/Guix dependency resolution, all parsers, real S3
+services, or production readiness. The experimental POM alignment,
+source-only closure, PhotoDNA licensing and the fail-closed GUI
+export sandbox remain pending. No production install or release.
