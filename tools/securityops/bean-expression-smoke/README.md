@@ -44,3 +44,33 @@ old Spring JARs or patched-class overrides. Inspection of all 587 class
 files found no constant-pool references to `org/springframework/`.
 Parser JAR SHA-256:
 `c11199613f18f67f54fd244c826e1464224bacf1f1c5b47eb675ffb9b6d45bc0`.
+
+The isolated 2026-12-23 runtime copy intentionally omitted the old
+`spring-core` and `spring-expression` JARs and contained the exact
+source-built parser hash above. The synthetic segmented E01 indexed
+29 items, zero parsing exceptions, I/O read errors or timeouts; the
+marker was found and the original 12 SHA-256 checks passed. The GUI
+opened in a private Xvfb session and selected the marker. A report
+generated from that synthetic selection was encrypted using Zupt
+5.2.12 PQ recipient mode (VaptVupt codec level 7), restored and verified
+against all 1,244 original report-file SHA-256 values and the exact
+relative path list. The source report and all 12 evidence hashes
+remained unchanged. No production installation, real evidence, or
+network access was used.
+
+A separate bytecode scan of other libraries still found Spring references
+in CXF 3.5.2 and JSONIC 1.2.11. The tested flow passed without the two
+old Spring JARs; other optional integration paths remain unqualified.
+Auxiliary parser availability and JPEG2000 preview are not established
+by this regression.
+
+Five already qualified lab utilities (sccainfo, rifiuti2, rifiuti-vista,
+evtxexport, evtexport) initially failed discovery because they were not
+on the GUI PATH. A broad library-path change restored their discovery
+but broke ImageMagick. A third, isolated GUI run used per-executable
+wrappers with the utilities' own library path instead; five tool startup
+errors and the ImageMagick startup error were absent, and the marker was
+selected again. SuperFetch (agdbinfo) and JPEG2000 remained uncovered.
+The smoke harness calls System.exit after selection; a JavaFX
+RejectedExecutionException during shutdown was observed in the third
+run. This is not a clean-close or full preview qualification.

@@ -1084,3 +1084,16 @@ all 587 class entries found no Spring class references. See
 This supersedes the earlier read-only SpEL approach, but does not yet
 qualify the assembled application, transitive runtime dependencies, full
 file-format regressions, GUI or Guix build.
+
+### 2026-12-23: runtime and Zupt regression without Spring JARs
+
+A private offline runtime copy containing the source-built parser omitted
+both old Spring JARs. The synthetic E01 indexed 29 items with zero
+parsing exceptions, read errors or timeouts; the marker was present.
+The GUI selected the marker and reporting generated a valid HTML report.
+Zupt 5.2.12 encrypted and restored all 1,244 report files; every SHA-256
+matched, the exact relative-path lists matched, and the original 12
+synthetic images/segments remained intact. The prior runtime was not
+modified. CXF and JSONIC still contain Spring class references in
+untested paths. The scope is limited to this validated forensic flow;
+auxiliary parsers and full native Guix build remain separate gates.
