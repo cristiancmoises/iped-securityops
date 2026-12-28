@@ -41,3 +41,30 @@ errors or timeouts; the indexed marker and all 12 original image/segment
 hashes were verified. This proves the tested parser regression, not a full
 application rebuild, production deployment or remediation of every
 transitive dependency.
+
+## Runtime closure check (Java 17, 2026-12-28)
+
+The previous source migration was verified against the actual private
+Geo-enabled application overlay. A read-only scan of 469 JARs and
+117,461 class entries found legacy Commons Lang 2 references in 11
+distinct IPED classes (six application, three engine, two Geo), including
+duplicate application classes in the launcher and search JAR. The
+Commons Lang 2.6 JAR was still present. No other JAR in this scanned
+classpath contained the legacy package marker outside its own
+definitions. The scan was a class-byte check, not a reachability analysis.
+
+The already-migrated ten source files at
+`dac918e4b8e550e1be9e591ce4463c00ac9e4031` were compiled twice on Java 17,
+with UTF-8 explicitly selected, generating 18 byte-identical classes.
+Four independent overlay JARs replaced only corresponding class entries;
+all other entries and original JAR SHA-256 digests were checked unchanged.
+A private classpath omitted Commons Lang 2.6 and the superseded JARs.
+The JVM confirmed the legacy ArrayUtils class was absent and linked
+all 11 affected classes from the new overlays without initialization.
+
+This closes the observed stale-bytecode gap for the scoped linkage test.
+It does **not** establish complete runtime compatibility, all reflection
+paths, or a vulnerability-free dependency closure. Repeat full indexing,
+GUI map and Zupt report export with the new classpath before removing
+the dependency in a complete packaged build. No binaries or private
+forensic data are published here.
