@@ -89,3 +89,30 @@ Commons Lang 2 class loads, and the two original fixture hashes remained
 unchanged. This qualifies the specific index/map path, not the full
 package or arbitrary evidence formats. Zupt export with this exact
 combination and the complete native Guix build remain pending.
+
+### Completed report and Zupt round-trip
+
+The same no-Lang-2 private application generated an actual HTML report
+for a bookmarked synthetic KML item. An initial report replay exposed
+the harness's unavailable fastmode profile and a relocated case whose
+relative evidence paths no longer resolved; both attempts were retained.
+A fresh case with its original relative input layout and the hardened
+profile completed with one exported item, zero parsing exceptions and
+zero read errors. Both original KML/GPX hashes and the copied inputs
+were unchanged.
+
+Inside the offline CT167 laboratory, Zupt 5.2.12 (one thread, disposable
+PQ recipient) sealed the completed report of 1,151 files and
+280,649,684 bytes. The archive was 258,625,042 bytes. Independent
+restoration and sorted SHA-256 manifests matched all 1,151 source files;
+the source report and both original evidence hashes were checked again.
+
+A fresh GUI run with the same updated application/case and actual
+export menu selected the completed report and recipient, confirmed the
+operation, and exited zero after the expected fail-closed dialog.
+Bubblewrap's namespace creation was denied in this CT. No archive was
+created by the GUI, and no isolation setting was weakened. The
+independent CLI round-trip above is a laboratory test; it is not a
+successful automatic GUI export or evidence that the production broker
+is ready. Automated isolated handoff and the complete native Guix
+build remain pending.
