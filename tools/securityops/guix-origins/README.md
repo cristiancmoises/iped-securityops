@@ -138,3 +138,37 @@ The other 80 coordinates remain to be reconciled in this pass, including
 the local reactor coordinates; this count is not the number of packages
 still needing a new Guix recipe. No native build, new artifact download,
 PhotoDNA inspection, or public binary distribution took place in this check.
+
+## DBX and Jep source origins
+
+Two further exact coordinates in the selected reactor have fixed-output
+origins, with package builds still pending:
+
+- `net.sf:java-dbx:1.1-p6` (test scope): the official annotated tag
+  `1.1-p6` still dereferences to
+  `7fc3ca566c2f57b82f574aacf05104862e89328c`. The immutable commit
+  archive SHA-256 is
+  `9dd797f661c39f65a9fb6c1a5e7be6946a9857a16ded6233da4ccfc4e8831b2c`.
+  Its 13 regular files (11 Java sources) matched the previously qualified
+  CT167 Git archive by sorted per-file SHA-256; its compressed archive
+  differs because of the archive generator. The DBX adapter contains the
+  GPL-3.0-or-later notice, but the archive lacks a standalone license file.
+  Preserve all notices and include the applicable license/corresponding
+  sources; the source-built DBX tests are documented separately in
+  [dbx-smoke](../dbx-smoke/README.md).
+- `black.ninia:jep:4.0.3` (compile scope): upstream tag `v4.0.3`
+  resolves to `ea9493b07637f939a8e0099a5f54a5aba1790940`. The official
+  commit archive SHA-256
+  `93720152c0a12a0647a5a2899f6e3c63fc97eda040f2c8e7e3ddc73b715f5ce3`
+  matched the source copy retained in CT167 byte for byte. Its POM
+  confirms the exact coordinate and its included zlib/libpng license
+  text SHA-256 is
+  `c2bc7dc0ccce3a0091dd3b6b522b8cbab35d65b85c89d019c90edc42fb39fd11`.
+  The archive contains 255 Java/C/header/Python source files. JNI,
+  CPython and complete native packaging requirements remain separate.
+
+Both new origin definitions evaluated twice to identical Guix derivations.
+This extends the source-origin reconciliation to six of the 84 effective
+coordinates, plus the two separate native/utility inputs described above.
+No new native compilation, installed package or binary publication is
+claimed by this step.
