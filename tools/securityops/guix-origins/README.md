@@ -172,3 +172,30 @@ This extends the source-origin reconciliation to six of the 84 effective
 coordinates, plus the two separate native/utility inputs described above.
 No new native compilation, installed package or binary publication is
 claimed by this step.
+
+## Telegram decoder source identity
+
+The official upstream fork's annotated tag `1.0.14` dereferences to
+`1410ac070194a239cbf183edef402040f6b78f2f`. The exact commit archive
+SHA-256 `477175b78d68d7853c83126d88e93f67115eb1d821e0ba24e443ed5f072f41fd`
+was independently confirmed on the isolated CT. It contains 74 regular
+files, including 65 Java source files. The parent POM declares
+`dpf.ap:telegram-decoder:1.0.14`, with API and implementation modules.
+The effective tree also contains JitPack-style aliases under
+`com.github.sepinf-inc.telegram-decoder`. The source relationship is
+established by the official fork/tag and module POMs; native Maven alias
+mapping and binary equivalence have not yet been qualified.
+
+The API module includes the Apache-2.0 license (SHA-256
+`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`);
+the implementation includes the GPLv3 license (SHA-256
+`3972dc9744f6499f0f9b2dbf76696f2ae9b23dde66d6af86c9dfb36986`).
+Preserve the separate licensing and notices in the eventual package.
+The new fixed-output origin evaluated twice to the same derivation.
+No Java compilation or distribution was performed.
+
+The cached Java PST POM for `0.9.5-20210209-p1` instead points to an
+older upstream Java PST tag. It is not evidence of the exact patched
+source. The PNG reader's cached POM lacks usable SCM and license
+metadata, and the candidate's custom Tika p1 version remains to be
+reconciled. Do not substitute arbitrary newer releases for these pins.
