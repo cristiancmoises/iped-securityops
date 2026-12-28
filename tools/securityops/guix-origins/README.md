@@ -72,3 +72,33 @@ pinned sources and their actual license texts still need to be reconciled.
 Neither binary presence nor a POM license label establishes redistribution
 rights. The audit deliberately does not inspect or retrieve restricted
 artifacts.
+
+## First effective offline dependency tree
+
+Expanding the read-only cache inventory to ten previously qualified cache and
+input roots recovered seven additional POMs and binary files: 105 of 117
+external direct coordinates had local metadata, 11 remained absent, one
+was excluded for manual license review. 69 POMs contained license names.
+Two inventories were identical (SHA-256
+`c48eac793231b1d33c639162874c04f294069fd7456cf3090d5d74626d4e118f`).
+There were no source JARs in those roots; separate native-source origins are
+still required.
+
+On the isolated CT, the exact current project POMs were copied to a fresh
+working directory, and Maven Dependency Plugin 3.8.1 was run twice offline
+with Java 17 and the already qualified local repository:
+
+```sh
+mvn -o -B -ntp -C -pl iped-parsers/iped-parsers-impl -am \
+  org.apache.maven.plugins:maven-dependency-plugin:3.8.1:tree
+```
+
+All six selected reactor modules (parent, API, utilities, parsers parent,
+java-dbf and parser implementation) returned success. The normalized
+dependency lines were identical, 132 entries and 84 distinct resolved
+coordinates (112 compile entries, 20 test entries), SHA-256
+`4d0fee17407df645abbc5aeea8cbb5f88c211d910aeaa9409bdff0e7564da546`.
+This is the effective dependency tree for the selected reactor, not the
+complete IPED engine/app. The engine was not selected; no PhotoDNA
+dependencies appeared in the tree. No software was compiled or installed,
+and no binary or source license is inferred from dependency resolution.
