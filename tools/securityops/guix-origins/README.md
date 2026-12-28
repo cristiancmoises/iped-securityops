@@ -102,3 +102,39 @@ This is the effective dependency tree for the selected reactor, not the
 complete IPED engine/app. The engine was not selected; no PhotoDNA
 dependencies appeared in the tree. No software was compiled or installed,
 and no binary or source license is inferred from dependency resolution.
+
+## Reconciled pinned source archives
+
+The effective six-module tree contains three Bouncy Castle 1.87 coordinates
+and LZ4 Java 1.16.0. Six independently retained source archives were
+rechecked in the isolated CT against the existing Guix fixed-output hashes
+(including the separate BC utility and LZ4 native inputs). All six matched;
+ZIP CRC checks passed on the four source JARs. The following source counts
+are archive member counts, not compiled class counts.
+
+| Source input | Java/C/C++/header files | SHA-256 |
+| --- | ---: | --- |
+| bcmail-jdk18on 1.87 | 41 | `a4e187a50e2e6ae0ea6536435bf5213e89920e8407ebf5c1d051f0faff900610` |
+| bcpkix-jdk18on 1.87 | 855 | `7fc110673a24b6b43565d723bc42f5b03a31049555493158e8a308b632a69477` |
+| bcprov-jdk18on 1.87 | 3129 | `80f01e81d834fef90f50d1c63d5f5cb9b0fc9d5a71b6e8b105e47c88349a15db` |
+| bcutil-jdk18on 1.87 | 593 | `764043f9d808b5504abef712b252cd0edb27439a84a1372ffbca5cea6adfb563` |
+| LZ4 Java 1.16.0 | 74 | `1920990fc768fc5959b46026bdf4f68d78b7e7e122d8c90ec4ec56b02ad81376` |
+| Pinned LZ4 native submodule | 80 | `d3690dcdd05d0f6762e1494379f323cad6bc161e1fd0bff16ee3592cb4bd1ecb` |
+
+The four Bouncy Castle archives include identical MIT license texts (SHA-256
+`0e01f1549c9022f406392ac2947d32223b7c2e977d21ea2f8c182fdeb4dae5fd`).
+The LZ4 Java root license is Apache-2.0 (SHA-256
+`cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`).
+The separate LZ4 native archive explicitly distinguishes the BSD-2-Clause
+library from GPL-2.0-or-later components outside the library unless otherwise
+specified; the package must retain applicable notices and account for the
+actual source subset it compiles. No license has been inferred from a binary
+or Maven metadata label alone.
+
+Four of the 84 resolved coordinates thus match exact reviewed source origins
+in this particular reconciliation. BC utility and LZ4 native are additional
+build inputs, not two additional matches in the recorded effective tree.
+The other 80 coordinates remain to be reconciled in this pass, including
+the local reactor coordinates; this count is not the number of packages
+still needing a new Guix recipe. No native build, new artifact download,
+PhotoDNA inspection, or public binary distribution took place in this check.
