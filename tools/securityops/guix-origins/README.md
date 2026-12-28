@@ -51,3 +51,24 @@ references). This is a starting point, not a complete effective Maven BOM.
 The PhotoDNA API is marked for manual license review, not silently substituted
 or removed. Upstream [documents restricted availability of PhotoDNA](https://github.com/sepinf-inc/IPED/blob/master/iped-app/resources/config/IPEDConfig.txt);
 no license to redistribute its API or implementation was established here.
+
+The companion cache-metadata audit takes the preceding JSON and one or more
+explicit local Maven cache roots, without contacting Maven Central:
+
+```sh
+python3 -B tools/securityops/guix-origins/direct_dependency_inventory.py . > declared.json
+python3 -B tools/securityops/guix-origins/cached_source_inventory.py declared.json /path/to/local/repository
+python3 -B tools/securityops/guix-origins/test_cached_source_inventory.py
+```
+
+Two CT runs against three existing qualification caches returned identical JSON
+(SHA-256 `44301a8d9e547c17b2753db7fdfb05505266b58a08c5e297b5b6a85507bccdcc`).
+Of 117 external direct coordinates, 98 had local POMs and binary files, 18
+had no POM in those caches, and the one restricted PhotoDNA coordinate was
+not opened. 62 POMs contained explicit license names; no POM hash conflicts
+were observed. No source JARs were present in those three Maven cache roots.
+This does not mean source archives elsewhere are unavailable: separately
+pinned sources and their actual license texts still need to be reconciled.
+Neither binary presence nor a POM license label establishes redistribution
+rights. The audit deliberately does not inspect or retrieve restricted
+artifacts.
