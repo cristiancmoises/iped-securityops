@@ -68,3 +68,24 @@ paths, or a vulnerability-free dependency closure. Repeat full indexing,
 GUI map and Zupt report export with the new classpath before removing
 the dependency in a complete packaged build. No binaries or private
 forensic data are published here.
+
+### Offline indexing and map follow-up
+
+A new private CT167 application copy incorporated the four rebuilt JARs
+and omitted Commons Lang 2.6. The original runtime remained unchanged.
+The full IPED indexing run on two synthetic KML/GPX files recorded seven
+named items, including the recognized KML and GPX types, with zero parsing
+exceptions and read errors. Both SHA-256 fixtures matched before and
+after. JVM class-load logs confirmed the new engine and Geo JARs and
+GeoTools 35.2, with no observed legacy Commons Lang 2 class loads.
+The existing Java 17 compatibility warning and missing optional DBX
+parser warning were retained; they are not covered by this Geo test.
+
+The GUI opened a separate copy of that same generated index under Xvfb.
+The offline Map dock initialized Leaflet 1.9.4, found three GPS items,
+requested eight synthetic grid tiles over loopback (HTTP 200), and
+exited zero. The GUI class-load logs likewise contained no legacy
+Commons Lang 2 class loads, and the two original fixture hashes remained
+unchanged. This qualifies the specific index/map path, not the full
+package or arbitrary evidence formats. Zupt export with this exact
+combination and the complete native Guix build remain pending.
