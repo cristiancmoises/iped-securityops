@@ -230,3 +230,26 @@ IPED's Tika change `09235403f1044c940bd73bf6f9db7af10efbd858` identifies
 the EML detection workaround TIKA-3771; the exact custom p1 artifact
 source remains unverified. Do not replace either custom pin without
 matching its sources and behavior.
+
+### PNG cached artifact and license checks
+
+The official OpenJDK annotated tag `jdk-11+28` dereferences to
+`da75f3c4ad5bdf25167a3ed80e51f567ab3dbd01`. The complete [license
+file](https://github.com/openjdk/jdk/blob/da75f3c4ad5bdf25167a3ed80e51f567ab3dbd01/LICENSE)
+from that commit and tag matched byte for byte, including the Classpath
+exception; its SHA-256 is
+`4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726`.
+The exact text is preserved in
+[png-reader-OPENJDK-LICENSE](png-reader-OPENJDK-LICENSE) and was verified
+in CT167 as a proposed licensing input for the eventual package.
+Preserve each Java header as well.
+
+Both retained cached JARs have identical SHA-256
+`b4717d95fa77d71e58ab13e85002222bc8d405c1aa316b7e1734907269054f35`
+(47,378 bytes), valid ZIP CRCs and five Java 8 class files (major 52).
+The four named Java sources match their corresponding class entries; the
+fifth, `PNGImageDataEnumeration`, is declared in `PNGImageReader.java`.
+The ImageIO service registration is byte-identical to the source
+descriptor. This confirms structural agreement, not compiler output
+equivalence or parser behavior. A native compile and image fixture tests
+remain pending; do not redistribute the cached JAR as a source build.
