@@ -388,3 +388,27 @@ runtime jars. No evidence files or existing jars were changed.
 This is a scoped short-read/EOF correction; limits on declared allocation
 size, more general malformed structure handling, full native Maven/Guix
 builds, and full application regression remain separate gates.
+
+### Incomplete dictionary structure (2026-12-29)
+
+The recovery reader returned a partial dictionary without marking it
+incomplete if an outer or nested closing delimiter was absent or an
+invalid value was caught. The real TorrentFileParser consequently
+omitted its incomplete-evidence warning in these situations.
+
+[TorrentStructureProbe.java](TorrentStructureProbe.java) exercised 12
+dictionary controls and four actual TorrentFileParser cases on the
+previous short-read-corrected reader. Ten of 16 failed because of the
+missing incomplete flag. The fix marks dictionary EOF and caught value
+failures, stops consuming tokens once incomplete, and retains recovered
+entries. It preserves the complete-input behavior and the existing
+partial-payload recovery policy.
+
+Two independently compiled JDK 17 candidates (release 11) in CT167 had
+identical class manifests. Each passed 16 structure controls, 26 previous
+recovery controls, 12 strict-parser controls, and all three selected
+upstream torrent/resume tests (57 per build). The runtime class origins
+were checked; existing runtime jars were not replaced. This verifies
+the incomplete warning and preserved recovered filename/prefix on the
+tested fixtures; it does not validate info-hash provenance for arbitrary
+malformed dictionaries, allocation limits, or the full IPED package.

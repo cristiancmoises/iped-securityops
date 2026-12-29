@@ -290,8 +290,13 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
         validateToken(token, Type.DICTIONARY);
 
         Map<String, Object> map = new LinkedHashMap<String, Object>();
-        while ((token = in.read()) != TERMINATOR) {
-            if (token == EOF || incomplete) {
+        while (!incomplete) {
+            token = in.read();
+            if (token == TERMINATOR) {
+                break;
+            }
+            if (token == EOF) {
+                incomplete = true;
                 break;
             }
 
@@ -301,6 +306,7 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
                 try {
                     map.put(key, readObject(in.read()));
                 } catch (Exception e) {
+                    incomplete = true;
                     break;
                 }
             }
