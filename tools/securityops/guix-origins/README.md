@@ -465,3 +465,38 @@ raw-hash, 16 structure, 26 extended recovery, 12 existing strict-parser
 torrent/resume tests: 82 checks per build. The candidate classes preceded
 the preserved runtime JARs and the previously patched Bencode classes.
 Full Maven/Guix build and allocation/nesting bounds are separate gates.
+
+### Native dd-plist and JSON-java source qualification (2026-12-29)
+
+Two further coordinates from the effective parser dependency tree:
+
+| Maven dependency | Immutable upstream commit | Source SHA-256 | Declared license |
+| --- | --- | --- | --- |
+| com.googlecode.plist:dd-plist:1.26 | `6a36a4e94f5c5b1877e5a4409e7937125dc03db0` (tag v1.26.0) | `e51afe5b8bf328e20b9eb186dfc383a3514385e5864213e9dbe9065dc72c14b9` | MIT; source LICENSE.txt |
+| org.json:json:20250517 | `24fafcffebf2f217fe7aa2d60438019893a0a509` (tag 20250517) | `e4af703c6569a03295e520e81b6fc882a97ea194d3f2b8372f417a189fa142f6` | Public Domain; source LICENSE |
+
+The tagged POMs have the exact Maven coordinates, not merely matching
+artifact names. The archives were independently hashed after transfer to
+CT167. Both source-origin derivations were evaluated twice with identical
+derivation paths. No proprietary components were obtained.
+
+The two libraries were compiled independently twice in CT167 using JDK17
+`--release 8`, UTF-8, one active processor and a bounded JVM. The class
+manifests were identical between native builds (25 dd-plist and 31
+JSON-java class files). The class sets and major version 52 match the
+preserved runtime JARs; the class bytes do not match the cached compiler
+outputs. Public member signatures from javap match, with a single
+anonymous class final-modifier difference in each library.
+
+Each build passed 497 upstream JSON-java tests from 14 independent test
+classes and four actual IPED SafariPlistParserTest cases with the
+candidate classes first in the runtime classpath. Five upstream JSON
+test classes depending on unavailable exact Mockito/JSONPath test
+dependencies were excluded explicitly. The first JSON run had two
+fixture-path failures, resolved by running from the upstream repository
+working directory rather than altering tests. The dd-plist upstream
+JUnit 5 suite has not been executed; its exact test runner was not
+available in the selected caches. The original runtime JARs were not
+modified, and complete native Guix packaging remains pending.
+
+Source origins: [dd-plist](dd-plist.scm) and [JSON-java](json-java.scm).
