@@ -412,3 +412,33 @@ were checked; existing runtime jars were not replaced. This verifies
 the incomplete warning and preserved recovered filename/prefix on the
 tested fixtures; it does not validate info-hash provenance for arbitrary
 malformed dictionaries, allocation limits, or the full IPED package.
+
+### Raw info-hash provenance on the recovery path (2026-12-29)
+
+[BEP 3](https://bittorrent.org/beps/bep_0003.html) specifies SHA-1 of
+the original encoded info value; re-encoding is equivalent only when
+the decoder completely validates the encoding. The previous recovery
+path could report the same reconstructed digest for distinct original
+bytes, a truncated dictionary, or ambiguous duplicate info keys.
+
+[TorrentRawInfoHashProbe.java](TorrentRawInfoHashProbe.java) reproduced
+nine failures out of 14 synthetic cases against the existing parser.
+The fix captures the original top-level info value via a digest below
+the pushback layer, with no extra payload buffer. A fully recovered info
+dictionary retains its exact digest even if an outer delimiter or
+trailer is malformed (the existing incomplete warning remains).
+Incomplete info dictionaries and duplicate top-level info keys do not
+produce a torrent-info-hash metadata field. Other recovered fields,
+including the filename and pieces, remain available. A raw digest of
+a noncanonical encoding is evidence of those bytes, not an assertion
+that the torrent is valid or that its content is authenticated.
+
+Two independent native JDK 17 compilations of the three affected IPED
+classes (`--release 11`) in CT167 produced identical class manifests.
+Each passed 14 new raw-hash controls, 16 structure, 26 extended recovery,
+12 strict and three existing upstream torrent/resume tests (71 per
+build). Existing JARs and fixtures were preserved. This is deliberately
+scoped to the default recovery reader; the separate strict decoder
+retains the previous re-encoding logic and still needs its own raw
+provenance/canonical validation. Allocation and nesting limits and the
+full native application build are separate work.

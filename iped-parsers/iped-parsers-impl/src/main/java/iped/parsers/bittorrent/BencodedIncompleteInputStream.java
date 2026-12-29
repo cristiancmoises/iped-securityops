@@ -9,11 +9,14 @@ import java.io.PushbackInputStream;
 import java.math.BigDecimal;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
+import java.security.DigestInputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.apache.commons.codec.digest.DigestUtils;
 
 import com.dampcake.bencode.Type;
 
@@ -42,6 +45,9 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
     private final Charset charset;
     private final boolean useBytes;
     private final PushbackInputStream in;
+    private final DigestInputStream rawInput;
+    private int dictionaryDepth;
+    private byte[] rawInfoHash;
 
     /**
      * Creates a new BencodeInputStream that reads from the {@link InputStream} passed and uses the {@link Charset} passed for decoding the data
@@ -59,8 +65,15 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
      * @since 1.3
      */
     public BencodedIncompleteInputStream(final InputStream in, final Charset charset, boolean useBytes) {
-        super(new PushbackInputStream(in));
+        this(new DigestInputStream(in, DigestUtils.getSha1Digest()), charset, useBytes);
+    }
+
+    private BencodedIncompleteInputStream(final DigestInputStream rawInput, final Charset charset, boolean useBytes) {
+        // Digest below the pushback layer sees each original byte exactly once.
+        super(new PushbackInputStream(rawInput));
         this.in = (PushbackInputStream) super.in;
+        this.rawInput = rawInput;
+        rawInput.on(false);
 
         if (charset == null) throw new NullPointerException("charset cannot be null");
         this.charset = charset;
@@ -290,29 +303,57 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
         validateToken(token, Type.DICTIONARY);
 
         Map<String, Object> map = new LinkedHashMap<String, Object>();
-        while (!incomplete) {
-            token = in.read();
-            if (token == TERMINATOR) {
-                break;
-            }
-            if (token == EOF) {
-                incomplete = true;
-                break;
-            }
-
-            in.unread(token);
-            String key = readString();
-            if (!incomplete) {
-                try {
-                    map.put(key, readObject(in.read()));
-                } catch (Exception e) {
+        boolean topLevel = dictionaryDepth++ == 0;
+        boolean seenInfo = false;
+        if (topLevel) {
+            rawInfoHash = null;
+        }
+        try {
+            while (!incomplete) {
+                token = in.read();
+                if (token == TERMINATOR) {
+                    break;
+                }
+                if (token == EOF) {
                     incomplete = true;
                     break;
                 }
-            }
-        }
 
-        return map;
+                in.unread(token);
+                String key = readString();
+                if (!incomplete) {
+                    boolean info = topLevel && "info".equals(key);
+                    boolean capture = info && !seenInfo;
+                    if (info) {
+                        // Duplicate top-level info keys are ambiguous.
+                        rawInfoHash = null;
+                        seenInfo = true;
+                    }
+                    if (capture) {
+                        rawInput.getMessageDigest().reset();
+                        rawInput.on(true);
+                    }
+                    try {
+                        Object value = readObject(in.read());
+                        map.put(key, value);
+                        if (capture && !incomplete && value instanceof Map) {
+                            rawInfoHash = rawInput.getMessageDigest().digest();
+                        }
+                    } catch (Exception e) {
+                        incomplete = true;
+                        break;
+                    } finally {
+                        if (capture) {
+                            rawInput.on(false);
+                        }
+                    }
+                }
+            }
+
+            return map;
+        } finally {
+            dictionaryDepth--;
+        }
     }
 
     private Object readObject(final int token) throws IOException {
@@ -364,6 +405,10 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
     private void checkEOF(final int b) throws EOFException {
         if (b == EOF)
             throw new EOFException();
+    }
+
+    byte[] getRawInfoHash() {
+        return rawInfoHash == null ? null : rawInfoHash.clone();
     }
 
     public boolean isIncomplete() {

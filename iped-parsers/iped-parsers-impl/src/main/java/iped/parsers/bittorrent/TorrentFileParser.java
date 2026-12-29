@@ -449,10 +449,7 @@ public class TorrentFileParser extends AbstractParser {
                     }
                 }
             }
-            byte[] infoBytes = info.getDictBytes();
-            if (infoBytes != null) {
-                torrentInfo.infoHash = DigestUtils.sha1Hex(infoBytes).toUpperCase();
-            }
+            torrentInfo.infoHash = dict.getTorrentInfoHash();
         }
         torrentInfo.announce = dict.getString("announce");
         torrentInfo.comment = dict.getString("comment");

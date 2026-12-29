@@ -9,10 +9,12 @@ import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.codec.digest.DigestUtils;
 
 import com.dampcake.bencode.BencodeInputStream;
 import com.dampcake.bencode.BencodeOutputStream;
@@ -29,6 +31,8 @@ public class BencodedDict {
     private Map<String, Object> dict;
     private DateFormat df;
     private boolean incomplete;
+    private boolean recoveryMode;
+    private byte[] rawInfoHash;
 
     public BencodedDict(InputStream is, DateFormat df) throws IOException {
         this(is, df, false);
@@ -39,6 +43,8 @@ public class BencodedDict {
             BencodedIncompleteInputStream bis = new BencodedIncompleteInputStream(is, StandardCharsets.UTF_8, true);
             dict = bis.readDictionary();
             this.incomplete = bis.isIncomplete();
+            this.recoveryMode = true;
+            this.rawInfoHash = bis.getRawInfoHash();
         } else {
             dict = new BencodeInputStream(is, StandardCharsets.UTF_8, true).readDictionary();
         }
@@ -176,6 +182,17 @@ public class BencodedDict {
         }
 
         return resp;
+    }
+
+    String getTorrentInfoHash() {
+        if (recoveryMode) {
+            // Do not re-encode recovered or ambiguous info dictionaries.
+            return rawInfoHash == null ? null : Hex.encodeHexString(rawInfoHash, false);
+        }
+        // The strict decoder's existing behavior is retained separately.
+        BencodedDict info = getDict("info");
+        byte[] encoded = info == null ? null : info.getDictBytes();
+        return encoded == null ? null : DigestUtils.sha1Hex(encoded).toUpperCase(Locale.ROOT);
     }
 
     public byte[] getDictBytes() {
