@@ -573,3 +573,35 @@ source origins evaluated twice to identical derivation paths.
   No personal contact fixture is needed for this test. The existing
   FreeMarker rendering template and original runtime JARs were
   preserved. Full Guix/GUI and Zupt integration gates remain.
+
+### TwelveMonkeys 3.8.2 source qualification (2026-12-29)
+
+The offline effective Maven tree identifies the exact 3.8.2 coordinates
+for common-lang, common-io, common-image, imageio-core, imageio-metadata,
+and imageio-tiff. The upstream `twelvemonkeys-3.8.2` tag resolves to
+`447ef6b8eb4864d4a68a25472bd03f9cac33d4bb`, archive SHA-256
+`896b7980e9b41ead67555f00dd8af3e600bbb8c6e3beee0ccf426b9ed9e4f413`.
+The BSD-3-Clause [source origin](twelvemonkeys.scm) evaluated twice to
+identical derivations. Upstream license and notices remain in the source.
+
+Five modules (common-lang, common-io, imageio-core, imageio-metadata,
+imageio-tiff) compiled twice in CT167 with JDK17 `--release 8` and
+identical class/resource manifests (329 classes; same class names as
+cached 3.8.2 JARs). `--release 7` failed because XMPReader uses secure
+XMLConstants external-access controls introduced in Java 8; the controls
+were retained. The reference common-image 3.8.2 JAR was a bounded compile
+and runtime input because optional provided JMagick 6.2.4 source has not
+been qualified. Full six-module native closure is therefore pending.
+
+Both builds passed 256 selected upstream JUnit tests (one ignored in each,
+JUnit 4.13.2/Hamcrest 3.0). TIFFStreamMetadataTest requires unavailable
+Mockito and was excluded after a compile attempt. Other upstream tests
+and their dependencies remain unqualified. The synthetic
+[TwelveMonkeysTiffProbe](TwelveMonkeysTiffProbe.java) passed 33 controls
+per build: independent JDK TIFF writer LZW/PackBits/Deflate, native
+LZW writer, multipage count, pixel equivalence, dimensions, metadata,
+truncated input rejection, and original input hash preservation.
+No third-party fixture or personal data used. No runtime downgrade:
+the aligned IPED runtime currently uses imageio-tiff 3.10.1; the tests
+above qualify the separate declared 3.8.2 closure only. Full IPED native
+build and GUI/export validation remain independent gates.
