@@ -333,3 +333,29 @@ cases (105 each, UTF-8). The unmodified source archives and cached JAR
 were preserved; the patch is not yet applied to the IPED runtime. This
 addresses short-read integrity, not limits on declared allocation size,
 nesting depth, or complete parser hardening.
+
+### IPED TorrentFileParser runtime regression (2026-12-29)
+
+[TorrentStrictProbe.java](TorrentStrictProbe.java) exercises the real
+`TorrentFileParser.parse` entry point of the isolated Maven-aligned IPED
+candidate on JDK 17 in CT167. It generates an entirely synthetic torrent,
+validates its filename, recomputed info SHA-1 and the exact piece bytes in
+the parsed text. It sets `IgnoreCorruptedCarved` for the strict path,
+tests seven different read chunk limits, one ordinary recovery-path control
+and four truncated inputs. No torrent client, network access or real
+evidence is involved.
+
+The original cached Bencode 1.4.1 JAR passed 7 of 12 cases: strict reads
+limited to 1, 2, 3, 7 and 11 bytes failed with TikaException even though
+the input was valid. Both independently compiled exact-read candidates
+passed all 12 cases, including unchanged output and all four truncation
+rejections. Runtime class origins were verified separately; the patched
+classes were placed first on the classpath, without replacing any
+existing JAR. This validates the strict-parser integration in a bounded
+probe, not the behavior of all fragmented reads in the distinct incomplete
+carving reader, nor a deployed IPED/Guix package.
+
+To replay, compile the probe against the isolated candidate's library
+classpath. Run with UTF-8, a bounded JVM and the selected Bencode class
+directory first on the classpath; the program reports the actual Bencode
+class origin and exits nonzero on a failing case.
