@@ -605,3 +605,36 @@ No third-party fixture or personal data used. No runtime downgrade:
 the aligned IPED runtime currently uses imageio-tiff 3.10.1; the tests
 above qualify the separate declared 3.8.2 closure only. Full IPED native
 build and GUI/export validation remain independent gates.
+
+#### Common-image and JMagick compile-only closure (2026-12-29)
+
+The historical [JMagick homepage](https://javabog.dk/jmagick/old_website/www.yeo.id.au/jmagick/)
+links two release archives, 6.2.4-0 and 6.2.4-1. Both contain LGPL-2.1
+license text. The fixed [6.2.4-0 origin](jmagick-6.2.4-0.scm) has SHA-256
+`7cf77647f23aea96af0b883871b609f115fe377adee82900efd2e3750b884bc4`;
+the [6.2.4-1 origin](jmagick-6.2.4-1.scm) has SHA-256
+`f701e7d8e6c3b98d6b5fd9df9ad01e5271b805506b9a0685f9a9d3d5ee7e5a70`.
+The Maven 6.2.4 reference JAR matched Maven Central's published SHA-1
+and has SHA-256
+`aace9941b54908cd7cef5a2985bc3d4d5971a5b5bf64ab7e00c032cf5953b697`.
+All 39 Java sources under src/magick are byte-identical between the two
+historical archives. Java-only compilation with JDK17 --release 7
+produced 41 classes; all 36 reference classes have identical public
+signature/descriptor/constant output. Five additional classes are
+present (MapMode, MontageMode, QuantumTypes, StorageType, TimerState).
+The exact historical Maven packaging variant remains unidentified.
+No native ImageMagick/JNI library was built, loaded or installed.
+
+With each source-built Java interface as a **provided compile-only**
+input, common-image 3.8.2 produced 51 classes, matching the reference
+class set. Both class/resource manifests are identical. The three
+downstream imageio modules were then rebuilt against native common-image
+and native common-lang/common-io, with no cached TwelveMonkeys JARs.
+Both rebuilt output manifests matched byte-for-byte. The four common-image
+upstream test classes passed 78 tests per build (two ignored); the
+previous 256 selected upstream tests (one ignored) and 33 synthetic TIFF
+checks passed per rebuilt variant. Runtime test classpaths intentionally
+excluded JMagick entirely. This qualifies the bounded six-module pure
+Java path; native JNI functionality, exact Maven provenance and full
+Guix/IPED integration are separate pending gates. No runtime downgrade
+or feature removal is authorized.
