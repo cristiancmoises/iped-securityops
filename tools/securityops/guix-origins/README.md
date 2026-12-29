@@ -253,3 +253,30 @@ The ImageIO service registration is byte-identical to the source
 descriptor. This confirms structural agreement, not compiler output
 equivalence or parser behavior. A native compile and image fixture tests
 remain pending; do not redistribute the cached JAR as a source build.
+
+### PNG reader: isolated source compilation and runtime parity (2026-12-29)
+
+The exact archived source above was verified by SHA-256, then compiled
+twice in CT167 with the retained Temurin JDK 17.0.21.1 using
+`javac -source 8 -target 8 -encoding UTF-8` (one logical CPU, 256 MiB
+heap, unprivileged account, no external dependencies downloaded). The
+five class files and SPI descriptor had identical SHA-256 manifests
+between the two builds. All class files target Java 8 (major 52).
+The cached JAR classes differ byte-for-byte from these new classes;
+`javap -p -s` nevertheless reports identical method/field descriptors
+and declarations for all five classes. This is not a claim of JAR
+binary equivalence or a completed Guix-native package derivation.
+
+The [synthetic fixture](../image-smoke/PngProbe.java) loaded the actual
+`png2` ImageIO provider from each independent build and from the cached
+JAR on JDK 17. The JVM required exports of
+`java.desktop/com.sun.imageio.plugins.common` and
+`java.desktop/sun.awt.image` to unnamed modules. All three runs
+produced identical output (SHA-256
+`12a3acf8e1c753cb33a862c7bbf581934bc19ff336e1ca5c4e96c6171fc31f6a`):
+18 pixel-exact cases (RGB, ARGB, grayscale, indexed and binary; sizes
+1x1, 17x13 and 64x33), seven truncated-header cases rejected, and one
+invalid-signature case rejected. No real evidence was processed. These
+are bounded fixture checks, not an exhaustive PNG fuzz audit. Keep the
+license texts and source notices described above; full native package
+integration and whole-IPED requalification remain pending.
