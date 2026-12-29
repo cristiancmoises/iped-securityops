@@ -199,3 +199,34 @@ older upstream Java PST tag. It is not evidence of the exact patched
 source. The PNG reader's cached POM lacks usable SCM and license
 metadata, and the candidate's custom Tika p1 version remains to be
 reconciled. Do not substitute arbitrary newer releases for these pins.
+
+## PNG reader source identity
+
+The official IPED fork [sepinf-inc/png-reader](https://github.com/sepinf-inc/png-reader)
+has no release tag for this coordinate, but its immutable commit
+`c3814c667f11d2c2fdc87a5b6d625b61681d151a` contains a POM declaring
+exactly `github.sepinf:png-reader:jdk11+28-p1`. IPED introduced this
+dependency at `f90306801c50ce473a7b415220312b4b2c5c2e2b` (issue #827).
+The codeload archive SHA-256 is
+`66a7feb0eddaf80dae7c5f5fcc267cb31cebec852aabb631b53586df5b7cfac3`,
+independently verified after transfer to CT167. It contains eight regular
+files, four Java sources and the ImageIO SPI registration descriptor.
+All four Java headers identify GPL-2.0-only with the Oracle Classpath
+exception; keep their original notices and supply the applicable GPL and
+Classpath exception texts in any eventual redistribution (the fork
+archive lacks a standalone license file). The fixed-output source origin
+evaluated twice to the same Guix derivation, with no compilation or new
+binary distribution. Exact cached JAR equivalence and Java module-access
+requirements remain to be tested.
+
+For PST, the fork history includes the February 9, 2021 changes
+`b3f1b362f559c365495f6b7a74bd98288634dab0` and
+`c1d1ff71a25e2436a4b18b89360980353b47e9c0`. At the latter commit the
+POM still declares `0.9.5-SNAPSHOT`, not
+`0.9.5-20210209-p1`. IPED changed that coordinate on April 30, 2021 at
+`b5294b02e9bfb4f0a4f6217f6fbdf5e9a978e816`. No matching upstream tag
+was found; this is provenance context, not a verified exact origin.
+IPED's Tika change `09235403f1044c940bd73bf6f9db7af10efbd858` identifies
+the EML detection workaround TIKA-3771; the exact custom p1 artifact
+source remains unverified. Do not replace either custom pin without
+matching its sources and behavior.
