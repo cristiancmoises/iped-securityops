@@ -359,3 +359,32 @@ To replay, compile the probe against the isolated candidate's library
 classpath. Run with UTF-8, a bounded JVM and the selected Bencode class
 directory first on the classpath; the program reports the actual Bencode
 class origin and exits nonzero on a failing case.
+
+### Incomplete carving reader: preserve actual bytes (2026-12-29)
+
+The separate IPED `BencodedIncompleteInputStream` also assumed one bulk
+read was enough. Unlike the strict Bencode reader, it must retain the
+bytes actually recovered from an incomplete carved record. Immediate EOF
+after a valid length caused an invalid array range (0 to -1); short reads
+on valid input produced false incomplete markers and lost data.
+
+[TorrentRecoveryExtendedProbe.java](TorrentRecoveryExtendedProbe.java)
+reproduced 16 failures out of 26 controls against the original
+Maven-aligned IPED parser candidate and patched strict Bencode classes.
+It exercises the actual recovery reader and TorrentFileParser, including
+seven fragmentation sizes, complete and partial strings, immediate EOF,
+zero-length strings, and streams that return zero once on a bulk read.
+
+The isolated fix accumulates actual bytes until the declared string
+length or EOF, falls back to a single-byte read for a zero return, and
+marks genuinely incomplete payloads without manufacturing padding.
+Two independent JDK 17 compilations of the corrected IPED reader
+(`--release 11`) produced identical class manifests. Each passed all 26
+extended recovery controls, 12 strict-parser controls, and the three
+existing BitTorrent file/resume parser tests (JUnit 4.13.2 runtime).
+The tests were run in CT167 with candidate classes before the preserved
+runtime jars. No evidence files or existing jars were changed.
+
+This is a scoped short-read/EOF correction; limits on declared allocation
+size, more general malformed structure handling, full native Maven/Guix
+builds, and full application regression remain separate gates.

@@ -198,10 +198,23 @@ public class BencodedIncompleteInputStream extends FilterInputStream {
 
         int length = Integer.parseInt(buffer.toString());
         byte[] bytes = new byte[length];
-        int lenRead = read(bytes);
-        if (lenRead < length) {
-            bytes = Arrays.copyOfRange(bytes, 0, lenRead);
-            incomplete = true;
+        int lenRead = 0;
+        while (lenRead < length) {
+            int count = read(bytes, lenRead, length - lenRead);
+            if (count < 0) {
+                incomplete = true;
+                return Arrays.copyOf(bytes, lenRead);
+            }
+            if (count == 0) {
+                int value = in.read();
+                if (value == EOF) {
+                    incomplete = true;
+                    return Arrays.copyOf(bytes, lenRead);
+                }
+                bytes[lenRead++] = (byte) value;
+            } else {
+                lenRead += count;
+            }
         }
         return bytes;
     }
