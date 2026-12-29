@@ -500,3 +500,41 @@ available in the selected caches. The original runtime JARs were not
 modified, and complete native Guix packaging remains pending.
 
 Source origins: [dd-plist](dd-plist.scm) and [JSON-java](json-java.scm).
+
+### Native j2html and APK parser source qualification (2026-12-29)
+
+| Effective Maven dependency | Immutable tag and upstream commit | Source SHA-256 | Declared license |
+| --- | --- | --- | --- |
+| com.j2html:j2html:1.6.0 | j2html-1.6.0, `dcc7258c8ea8d5036108e49dc00f1e30a4e6d088` | `2650d0cb67f03d7442eb8c608bd7af4e685c9151ff8073a3b8810d316ec3d6e1` | Apache-2.0 |
+| net.dongliu:apk-parser:2.6.10 | v2.6.10, `e10eeb198d028c49e09a0fca6a25bdb3998a282c` | `dc10316734de49f4ec6eaf68d74aeaa410c2b93afbaa68d15a8915b3f4025e5b` | BSD-2-Clause |
+
+Both tagged POMs identify the expected Maven coordinates. Source licenses
+were inspected and both archives verified after transfer to CT167.
+Two independent native JDK17 builds, release 8 for j2html and release 7
+for apk-parser, produced identical class/resource manifests. The
+275 and 159 class sets and major versions match the existing runtime
+JARs, not their exact class bytes. j2html public signatures match;
+apk-parser has only two anonymous-class final-modifier differences
+in the javap comparison. APK compilation used the already-aligned IPED
+BC 1.87 and jsr305 3.0.2 runtime, not the older optional versions in
+the upstream POM.
+
+Each build passed 85 non-benchmark upstream j2html tests (JUnit 4.13.1,
+Hamcrest 3.0 in place of unavailable hamcrest-library 1.3) and the
+upstream apk-parser BuffersTest (JUnit 4.12, Hamcrest core 1.3).
+The benchmark and comparison tests and APK tests based on upstream
+third-party application/signature fixtures were not executed.
+
+The reproducible [synthetic APK generator](make-synthetic-apks.py)
+creates a minimal Android binary XML manifest and an archive missing
+its manifest; no third-party APK is used. The [integration probe](NativeReportApkProbe.java)
+passed 20 checks per build, including HTML text/attribute escaping,
+Unicode and tag structure, file and memory APK readers, package/version,
+permissions and manifest comparison, absence of icons, and the actual
+IPED APKParser's extracted body and MIME type. The missing-manifest
+control was rejected and both fixture hashes remained unchanged.
+Full signature verification, real-world APK corpus, full dependency
+closure, and Guix application integration are separate gates.
+
+The [j2html](j2html.scm) and [apk-parser](apk-parser.scm) fixed-output
+source origins evaluated twice to identical derivation paths.
