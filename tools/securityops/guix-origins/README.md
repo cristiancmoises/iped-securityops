@@ -538,3 +538,38 @@ closure, and Guix application integration are separate gates.
 
 The [j2html](j2html.scm) and [apk-parser](apk-parser.scm) fixed-output
 source origins evaluated twice to identical derivation paths.
+
+### ez-vcard source and vCard 4.0 telephone provenance (2026-12-29)
+
+- Exact coordinate `com.googlecode.ez-vcard:ez-vcard:0.10.6`, upstream
+  tag 0.10.6 commit `e5f0603945dc364abc95ab64a4cde3e98cf03a25`,
+  source SHA-256
+  `b6a32f9ebead89077688d6af93b9accdddcf02ffc436d0db7bc604f1eb16f605`.
+  Upstream BSD-2-Clause license and embedded Apache-2.0 Commons Codec
+  source notices retained. Fixed-output [origin](ez-vcard.scm) evaluated
+  twice identically.
+- Two native JDK17 `--release 7` builds in CT167 generated identical
+  278-class and seven-resource manifests, following POM resource
+  substitutions. Runtime JAR's class set is identical but uses Java 5
+  bytecode; the native build uses Java 7. javap differences include
+  anonymous class modifiers, compiler bridge methods and the aligned
+  Jackson exception declaration. No claim of byte-identical cached JAR
+  or complete ABI parity. Source-native Vinnie 2.0.2, cached jsoup
+  1.13.1, FreeMarker 2.3.30 and the IPED-aligned Jackson 2.18.11
+  were used for this bounded compilation; complete native closure
+  remains pending.
+- Each native build passed 85 selected upstream utility tests, using
+  exact JUnit 4.12 and Hamcrest core 1.3. Full upstream suite (including
+  unavailable mock/XML/equality test dependencies) not qualified.
+- Synthetic v3/v4 cards reproduced missing URI-valued telephone
+  metadata and absent numbers in `printHtmlFromString`. Normal
+  text numbers are still preserved. `telephoneValue` returns text
+  when present and otherwise the tel URI, including extension and
+  local phone-context. The two actual JUnit regressions were red on
+  the original parser and green on each of two independent native
+  candidate compilations (release 11, identical class manifests).
+  The additional [VCardUriProbe](VCardUriProbe.java) passed 21
+  synthetic checks per candidate when invoked with `--require-uri`.
+  No personal contact fixture is needed for this test. The existing
+  FreeMarker rendering template and original runtime JARs were
+  preserved. Full Guix/GUI and Zupt integration gates remain.

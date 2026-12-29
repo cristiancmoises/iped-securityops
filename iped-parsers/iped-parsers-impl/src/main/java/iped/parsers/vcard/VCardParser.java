@@ -132,7 +132,10 @@ public class VCardParser extends AbstractParser {
         }
 
         for (Telephone t : vcard.getTelephoneNumbers()) {
-            metadata.add(ExtraProperties.USER_PHONE, t.getText());
+            String value = telephoneValue(t);
+            if (value != null) {
+                metadata.add(ExtraProperties.USER_PHONE, value);
+            }
         }
 
         for (Email e : vcard.getEmails()) {
@@ -161,6 +164,17 @@ public class VCardParser extends AbstractParser {
                 }
             }
         }
+    }
+
+    /** Preserve URI-valued RFC 6350 telephone properties, including parameters. */
+    private static String telephoneValue(Telephone telephone) {
+        if (telephone == null) {
+            return null;
+        }
+        if (telephone.getText() != null) {
+            return telephone.getText();
+        }
+        return telephone.getUri() == null ? null : telephone.getUri().toString();
     }
 
     private String getAddressString(Address a) {
@@ -344,8 +358,9 @@ public class VCardParser extends AbstractParser {
                 } else {
                     println(";<br/>", false); //$NON-NLS-1$
                 }
-                if (prop.getText() != null)
-                    print(prop.getText(), true);
+                String value = telephoneValue(prop);
+                if (value != null)
+                    print(value, true);
             }
         }
 
@@ -393,9 +408,10 @@ public class VCardParser extends AbstractParser {
         }
 
         private void generatePropertyTelephone(String propName, Telephone prop) {
-            if (prop == null || prop.getText() == null)
+            String value = telephoneValue(prop);
+            if (value == null)
                 return;
-            printRow(propName, prop.getText());
+            printRow(propName, value);
         }
 
         private void generatePhoto(Photo photo) {
