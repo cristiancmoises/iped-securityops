@@ -280,3 +280,56 @@ invalid-signature case rejected. No real evidence was processed. These
 are bounded fixture checks, not an exhaustive PNG fuzz audit. Keep the
 license texts and source notices described above; full native package
 integration and whole-IPED requalification remain pending.
+
+## Bencode, OpenJSON and Vinnie source pins (2026-12-29)
+
+Three additional effective parser dependencies were matched to their exact
+upstream tags and main POM coordinates. The immutable commit archives
+were independently SHA-256 checked in CT167:
+
+| Coordinate | Commit | Archive SHA-256 |
+| --- | --- | --- |
+| com.dampcake:bencode:1.4.1 | 7aae33c17824f3ac54f2469448ad99db6199861b | fc3b1b2bb6306f0db1528fa39df32aa5525edaeff0288225addcca0f790fc287 |
+| com.github.openjson:openjson:1.0.12 | f968008a140414cd9a2505a071b2121688c07ea5 | 2c6dd4e1ad22d52fffdd2cfb66830d523112b5c52ca080e19c7cea09488f7803 |
+| com.github.mangstadt:vinnie:2.0.2 | 406f6cfcf87e8b03b50ab249fe4c4a5df36a7b2c | 9e668bec276deb2c22ac0c366073e02b49b1557bcc0cec41efdd5dbfa97145c5 |
+
+The Bencode source archive includes Apache-2.0 LICENSE; OpenJSON includes
+Apache-2.0 LICENSE.txt and Android Open Source Project NOTICE. The Vinnie
+archive's LICENSES contains MIT for Vinnie and Apache-2.0 for incorporated
+Commons Codec code. Preserve these files and original source notices.
+All three Guix fixed-output origins evaluated twice to identical
+derivations. The complete Guix binary packages remain pending.
+
+Two bounded JDK 17 source compilations per library (`--release 8`,
+UTF-8, no downloaded compile dependencies) produced identical manifests.
+The class-entry sets exactly matched their cached JARs: Bencode 9,
+OpenJSON 9 and Vinnie 27. The original cached class major versions
+were 52, 50 and 49 respectively, so this is not a byte-equivalence or
+historical target-version claim. With explicit UTF-8 at runtime, both
+builds passed all 100 selected upstream Bencode tests (JUnit 4.13.1),
+188 OpenJSON tests (JUnit 4.12), and 33 Vinnie tests (JUnit 4.12).
+Three Vinnie test classes use Mockito 1.10.19 and were not run; its exact
+test dependency was unavailable in the selected cache.
+
+### Bencode exact-length stream fix
+
+The initial Bencode suite under the CT's unavailable locale failed
+`testDecodeStringMultiByteCodePoints`: the fixture's implicit
+`String.getBytes()` emitted fewer bytes than its declared length.
+Explicit UTF-8 fixes that test's encoding. The underlying reader also
+had an independent correctness problem: it discarded the result of a
+single `read(bytes)`, thereby padding a truncated payload with zeroes
+or returning corrupt data on a legitimate short read.
+
+[BencodeShortReadTest.java](BencodeShortReadTest.java) reproduced three
+failures in both the source build and the exact cached JAR: two truncated
+payloads accepted, and a valid input read in one-byte chunks corrupted.
+The two valid controls passed. The isolated
+[bencode-short-read.patch](bencode-short-read.patch) uses
+`DataInputStream.readFully` to complete reads or throw EOFException,
+without changing the public API. Both patched compilations had identical
+class manifests and passed all 100 upstream tests plus five regression
+cases (105 each, UTF-8). The unmodified source archives and cached JAR
+were preserved; the patch is not yet applied to the IPED runtime. This
+addresses short-read integrity, not limits on declared allocation size,
+nesting depth, or complete parser hardening.

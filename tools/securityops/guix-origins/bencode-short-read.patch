@@ -1,0 +1,19 @@
+--- a/src/main/java/com/dampcake/bencode/BencodeInputStream.java
++++ b/src/main/java/com/dampcake/bencode/BencodeInputStream.java
+@@ -15,6 +15,7 @@
+  */
+ package com.dampcake.bencode;
+ 
++import java.io.DataInputStream;
+ import java.io.EOFException;
+ import java.io.FilterInputStream;
+ import java.io.IOException;
+@@ -175,7 +176,7 @@
+ 
+         int length = Integer.parseInt(buffer.toString());
+         byte[] bytes = new byte[length];
+-        read(bytes);
++        new DataInputStream(in).readFully(bytes);
+         return bytes;
+     }
+ 
