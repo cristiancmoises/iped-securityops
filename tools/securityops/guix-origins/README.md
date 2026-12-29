@@ -442,3 +442,26 @@ scoped to the default recovery reader; the separate strict decoder
 retains the previous re-encoding logic and still needs its own raw
 provenance/canonical validation. Allocation and nesting limits and the
 full native application build are separate work.
+
+### Raw info-hash provenance on the strict path (2026-12-29)
+
+[TorrentStrictRawInfoHashProbe.java](TorrentStrictRawInfoHashProbe.java)
+reproduced seven failures out of eleven synthetic strict-parser cases:
+unsorted dictionaries, leading-zero number or length encodings, and
+duplicate top-level info keys resulted in a reconstructed rather than
+original digest. The strict BencodeInputStream remains responsible for
+parsing, including rejecting truncated input. A private subclass records
+original bytes below its pushback buffer only for the first top-level
+info value, finalizes the digest on completion of the corresponding
+dictionary, and suppresses ambiguous duplicate info values. With byte
+values enabled, readString is used by the underlying decoder for keys.
+This change does not relax strict decoding or assert that accepted
+noncanonical torrents are valid.
+
+Two independent native JDK 17 compilations (release 11) in CT167 produced
+identical class manifests. Each passed 11 strict raw-hash, 14 recovery
+raw-hash, 16 structure, 26 extended recovery, 12 existing strict-parser
+(including four truncated rejection cases), and three upstream
+torrent/resume tests: 82 checks per build. The candidate classes preceded
+the preserved runtime JARs and the previously patched Bencode classes.
+Full Maven/Guix build and allocation/nesting bounds are separate gates.

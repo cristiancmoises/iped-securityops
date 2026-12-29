@@ -6,10 +6,10 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
+import java.security.DigestInputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -31,7 +31,6 @@ public class BencodedDict {
     private Map<String, Object> dict;
     private DateFormat df;
     private boolean incomplete;
-    private boolean recoveryMode;
     private byte[] rawInfoHash;
 
     public BencodedDict(InputStream is, DateFormat df) throws IOException {
@@ -43,10 +42,11 @@ public class BencodedDict {
             BencodedIncompleteInputStream bis = new BencodedIncompleteInputStream(is, StandardCharsets.UTF_8, true);
             dict = bis.readDictionary();
             this.incomplete = bis.isIncomplete();
-            this.recoveryMode = true;
             this.rawInfoHash = bis.getRawInfoHash();
         } else {
-            dict = new BencodeInputStream(is, StandardCharsets.UTF_8, true).readDictionary();
+            StrictInfoInputStream bis = new StrictInfoInputStream(is);
+            dict = bis.readDictionary();
+            this.rawInfoHash = bis.rawInfoHash;
         }
         this.df = df;
     }
@@ -185,14 +185,74 @@ public class BencodedDict {
     }
 
     String getTorrentInfoHash() {
-        if (recoveryMode) {
-            // Do not re-encode recovered or ambiguous info dictionaries.
-            return rawInfoHash == null ? null : Hex.encodeHexString(rawInfoHash, false);
+        // Always hash original bytes, never a reconstructed dictionary.
+        return rawInfoHash == null ? null : Hex.encodeHexString(rawInfoHash, false);
+    }
+
+    /**
+     * Preserve strict decoding and exception semantics of BencodeInputStream.
+     * With useBytes=true, readString is invoked only for dictionary keys.
+     * The digest observes the stream below the decoder's pushback buffer.
+     */
+    private static final class StrictInfoInputStream extends BencodeInputStream {
+        private final DigestInputStream source;
+        private int depth;
+        private boolean seenInfo;
+        private boolean capturing;
+        private byte[] rawInfoHash;
+
+        StrictInfoInputStream(InputStream in) {
+            this(new DigestInputStream(in, DigestUtils.getSha1Digest()));
         }
-        // The strict decoder's existing behavior is retained separately.
-        BencodedDict info = getDict("info");
-        byte[] encoded = info == null ? null : info.getDictBytes();
-        return encoded == null ? null : DigestUtils.sha1Hex(encoded).toUpperCase(Locale.ROOT);
+
+        private StrictInfoInputStream(DigestInputStream source) {
+            super(source, StandardCharsets.UTF_8, true);
+            this.source = source;
+            source.on(false);
+        }
+
+        @Override
+        public String readString() throws IOException {
+            String key = super.readString();
+            if (depth == 1) {
+                // Any preceding non-dictionary info cannot yield a hash.
+                source.on(false);
+                capturing = false;
+                if ("info".equals(key)) {
+                    rawInfoHash = null;
+                    if (!seenInfo) {
+                        source.getMessageDigest().reset();
+                        source.on(true);
+                        capturing = true;
+                    }
+                    seenInfo = true;
+                }
+            }
+            return key;
+        }
+
+        @Override
+        public Map<String, Object> readDictionary() throws IOException {
+            boolean top = depth == 0;
+            boolean finishCapture = depth == 1 && capturing;
+            depth++;
+            try {
+                Map<String, Object> result = super.readDictionary();
+                if (finishCapture) {
+                    rawInfoHash = source.getMessageDigest().digest();
+                }
+                if (top && !(result.get("info") instanceof Map)) {
+                    rawInfoHash = null;
+                }
+                return result;
+            } finally {
+                depth--;
+                if (finishCapture || top) {
+                    source.on(false);
+                    capturing = false;
+                }
+            }
+        }
     }
 
     public byte[] getDictBytes() {
