@@ -710,3 +710,39 @@ HTML output escaping, and four malformed inputs. CodeSource confirmed
 the two rebuilt parser locations. No existing data, files, or runtime
 versions were removed or replaced. Full FreeMarker dependency closure
 and IPED integration still need qualification.
+
+### Historical FreeMarker dependency origin inventory (2026-12-30)
+
+The authenticated FreeMarker Ivy descriptor declares 38 direct entries
+across build, optional feature, parser, documentation and test
+configurations. Five exact binary/POM pairs were already in the three
+preserved test caches; no exact source JAR was present in them. The
+base compilation path requires 13 declared artifacts. Maven Central
+provided the 13 base POMs and eight exact source archives. Their
+published SHA-1 checksums and fixed SHA-256 digests were verified;
+this is integrity evidence, not independent signature verification.
+The source archives contain no embedded executable archives or classes.
+Source header indicators include Apache, BSD-like and MIT-like text;
+missing standalone LICENSE/NOTICE and unclassified headers require
+review before distribution. Verified historical source origins:
+
+- [jaxen:jaxen:1.0-FCS](freemarker-dep-jaxen-1.0-FCS.scm): SHA-256 `299a886cc05dae6c9e738a77f3c09a8e972a7b31f3480d80389e35c2e189d999`.
+- [saxpath:saxpath:1.0-FCS](freemarker-dep-saxpath-1.0-FCS.scm): SHA-256 `2177b43d45b3ddbebb5f9a94f6558b12119409e12f515f7184c6870929d6fa50`.
+- [xalan:xalan:2.7.0](freemarker-dep-xalan-2.7.0.scm): SHA-256 `c73fdbdd69b0acd4491bf17a3fdb9ed46976e6dc4c953bfa6b63f55bbbf61259`.
+- [ant:ant:1.6.5](freemarker-dep-ant-1.6.5.scm): SHA-256 `45369155a1ecca333ae193761094cba1fe279bdf537ed70d2bb968b7c7797ce2`.
+- [org.slf4j:slf4j-api:1.6.1](freemarker-dep-slf4j-api-1.6.1.scm): SHA-256 `6bd676f38c1610603303b1d3214d6e25e062232fdd06597f0f91fa7724ff9e54`.
+- [org.slf4j:log4j-over-slf4j:1.6.1](freemarker-dep-log4j-over-slf4j-1.6.1.scm): SHA-256 `72bc3584786f74178b6345dedf0cf880b1f0103928db869d2a6ef714af7709ec`.
+- [org.slf4j:jcl-over-slf4j:1.6.1](freemarker-dep-jcl-over-slf4j-1.6.1.scm): SHA-256 `390205a6fb2437b2bb2b339ef73c22b597e53a467ba7b174b347328b612ec427`.
+- [commons-logging:commons-logging:1.1.1](freemarker-dep-commons-logging-1.1.1.scm): SHA-256 `c0cd87375336fd41e1721159534ac2124190a2085d7fd44b6f0ad0a501696ca7`.
+
+The exact dom4j 1.3, JDOM 1.0b8, Rhino 1.6R1 and Avalon LogKit
+2.0 source JARs were not available at those Maven coordinates.
+JRebel SDK 1.2.2 is metadata-only pending license review; no SDK
+binary or source was fetched. The JSP and Jython version-specific
+modules remain separate qualification targets. The reference
+FreeMarker JAR contains 1,202 classes, including four RMI static
+stubs. JDK 17 does not provide rmic; a source-compatible bootstrapping
+route must preserve this historical interface or explicitly qualify
+a modern compatible replacement. No stubs or optional features
+were removed from the current runtime. No native full FreeMarker
+build or runtime downgrade has been made.
