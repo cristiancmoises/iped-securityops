@@ -818,3 +818,33 @@ provided for reproducibility. No full native FreeMarker build,
 runtime downgrade or replacement of current IPED dependencies was
 performed. These historical pins are not a vulnerability-remediation
 claim.
+
+### Historical Commons Logging 1.1.1 core reconstruction
+
+The [Apache source archive](freemarker-dep-commons-logging-1.1.1-apache.scm)
+has SHA-256
+`b49a79fa78ebfae15dc46ae6f0144fee6b94ab608a25518c54609d3419909eb2`.
+All 14 Java files match the Maven source JAR byte-for-byte. The Apache
+upstream tag `commons-logging-1.1.1` (peeled commit
+`a4f4ec12f83e9d78e2a5dd24186ed004db463048`) matches all 14 after CRLF/LF
+and SVN keyword normalization. Apache License 2.0 and NOTICE files
+match after line-ending normalization. The historic DSA/SHA-1 detached
+signature could not be validated using the retrieved KEYS file
+(NO_PUBKEY); no signature-authentication claim is made.
+
+Two source-only JDK 17 `--release 7` builds of the ten JDK-only source
+files produced 24 identical class files. Static javap protected/public
+descriptors match the corresponding 24 reference JAR classes exactly
+(reference SHA-256
+`ce6f913cad1f0db3aad70186d65c5bc7ffcc9a99e3fe8e0b137312819f7c362f`,
+published Maven SHA-1 verified). The reference JAR was not executed or
+used in compilation. Nine functional controls and one code-source
+control passed with both independent native outputs (JDK logger
+selection, factory cache/release, NOP/simple/JDK level checks, and
+weak table lookup/removal). See
+[CommonsLoggingCoreQualification.java](CommonsLoggingCoreQualification.java).
+
+The four optional adapters remain outstanding: AvalonLogger,
+Log4JLogger, LogKitLogger, and ServletContextCleaner. No full Commons
+Logging replacement, IPED runtime downgrade, or vulnerability remediation
+is implied by this historical qualification.
