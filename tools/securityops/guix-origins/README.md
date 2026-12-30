@@ -781,3 +781,40 @@ remains metadata-only. The three Maven reference JAR checksums matched
 published SHA-1 data. No independently verified signature is claimed
 for these archival origins. No downgrade, runtime replacement or
 distribution of archived binaries was performed.
+
+### Native SLF4J and Saxpath historical dependency checks
+
+JDK 17 compiled the exact Maven source archives with `--release 7`
+and ISO-8859-1 source encoding (one original non-ASCII SLF4J comment;
+the source files were not changed). Two independent builds yielded
+identical 26 SLF4J and 16 Saxpath class files. The upstream SLF4J
+`v_1.6.1` tag at `990f24180a7fe18040a851a71f6fab06a4f18604`
+contains the same 26 Java files after CRLF/LF normalization, and an
+explicit MIT license. The three compile-time dummy binder classes
+were retained in the build evidence but excluded from the 23-class
+runtime selection, consistent with the upstream package. Saxpath
+retained all 16 classes and the original source license notices.
+
+Normalized protected/public API descriptors show zero removed
+members in either artifact. SLF4J contains one additional
+`MarkerIgnoringBase.getName()` synthetic bridge emitted by the
+modern compiler (ACC_PUBLIC, ACC_BRIDGE, ACC_SYNTHETIC); Saxpath has
+identical member sets, despite method declaration order differences.
+The Maven reference JARs matched published SHA-1 before static
+comparison; those JARs were not used in the native compilation or
+functional test. The native classpath passed five synthetic checks:
+message formatting, marker name, no-binding NOP fallback, valid
+XPath event parsing and rejection of malformed XPath.
+
+Separately, JDOM Beta 8's upstream archive and Maven binary share
+53 class names. Static javap comparison found 52 identical ordered
+API blocks and one discrepancy: the Maven `ContentList` explicitly
+implements List and Cloneable in addition to Serializable, unlike
+the archive class. Historical source code is a candidate only, not
+proven identical to the Maven binary.
+
+[Source-based functional test](Slf4jSaxpathQualification.java) is
+provided for reproducibility. No full native FreeMarker build,
+runtime downgrade or replacement of current IPED dependencies was
+performed. These historical pins are not a vulnerability-remediation
+claim.
