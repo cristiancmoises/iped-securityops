@@ -670,3 +670,43 @@ JavaCC grammar but lacks generated parser classes, and the historical
 Ant/Ivy build requires dependency resolution and removes its generated
 temporary directories. A native no-deletion build path and the complete
 dependency closure are not yet qualified. No runtime changes were made.
+
+### JavaCC 6.1.2 and FreeMarker parser source qualification (2026-12-30)
+
+FreeMarker 2.3.30's Ivy descriptor fixes JavaCC 6.1.2. The
+[JavaCC source origin](javacc-6.1.2.scm) is the Maven Central source JAR,
+SHA-256 `e0ce1a4303ad3b7428e7670dd9d0d0c8e7e782af98cbd53c8843729b9b15bc0b`.
+The JavaCC binary reference SHA-256 is
+`ed0c5c960961cfeb431382cf0152827b01156747db3792d1bf93e81e32c204ab`;
+POM SHA-256
+`75312ead6a8cd339ba014b030cdb2cffbb2a5beff8518a4d01ecdcce38cd8e02`.
+All three matched the published Maven Central SHA-1 checksums (not an
+independent signature verification). The source archive contains the BSD
+license, Java sources and generated Java sources, but also embedded
+bootstrap and JUnit JARs. The source-only build selected 157 Java files
+and resources from `src/main/{java,generated-sources,resources}` plus
+version.properties and retained the license; neither embedded JAR was
+used. Two JDK 17 builds with `--release 7` produced 179 identical classes.
+Self-bootstrap from the grammar itself is not yet qualified.
+
+Both source-built JavaCCs generated all seven FreeMarker parser Java
+files from the authenticated FreeMarker `FTL.jj` with zero errors and
+two upstream lookahead warnings. The seven generated file hashes matched
+the Maven binary JavaCC reference exactly. Applying FreeMarker's six
+literal Ant replacements without running its deletion targets, and
+using its original ParseException and TokenMgrError source files,
+produced two identical builds of 11 parser classes. Two replacement
+tokens are absent in these exact generated files and are no-ops, as
+with Ant's literal replacement semantics. All 11 public/protected ABI
+outputs match the historical FreeMarker JAR. The reference FreeMarker
+JAR remained a compile-time and runtime dependency for the rest of the
+library; this is a parser qualification, not a fully native FreeMarker
+build.
+
+[ParserQualification.java](ParserQualification.java) passed all 12
+synthetic checks with the reference and each native parser classpath,
+including interpolation, list/macro/conditional parsing, arithmetic,
+HTML output escaping, and four malformed inputs. CodeSource confirmed
+the two rebuilt parser locations. No existing data, files, or runtime
+versions were removed or replaced. Full FreeMarker dependency closure
+and IPED integration still need qualification.
