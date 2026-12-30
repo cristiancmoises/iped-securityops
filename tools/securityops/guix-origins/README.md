@@ -746,3 +746,38 @@ route must preserve this historical interface or explicitly qualify
 a modern compatible replacement. No stubs or optional features
 were removed from the current runtime. No native full FreeMarker
 build or runtime downgrade has been made.
+
+### Historical upstream archive follow-up (2026-12-30)
+
+Three missing Maven source-JAR coordinates have upstream source
+candidates. These are archival inputs, not approved runtime packages.
+
+- [dom4j 1.3](freemarker-dep-dom4j-1.3.scm): upstream Git tag
+  `dom4j-1-3`, commit `d5d58c802b6d66d84c4986975532ff6920807a0e`,
+  323 Java files; source archive SHA-256
+  `af64c8e767627b44ce065153673d7cdf78a78dfe0366185502047f91dcfe73fb`.
+  License and Aelfred2 notices present. Native build and exact API
+  comparison with the Maven binary are outstanding.
+- [JDOM Beta 8](freemarker-dep-jdom-b8.scm): official
+  [archive](https://jdom.org/dist/binary/archive/), SHA-256
+  `df4572f6ca41d991fd233464428b188d533cfce543512122291a07d626be5a9f`,
+  contains 58 Java files and a license. Its bundled JDOM JAR and the
+  Maven reference have 53 identical class names, but zero class files
+  match byte-for-byte. This is a source candidate, not proof of Maven
+  binary provenance. Embedded legacy JARs must not be used in a native
+  source build.
+- [Rhino 1.6R1](freemarker-dep-rhino-1.6R1.scm): upstream tag
+  `Rhino1_6R1_RELEASE` at
+  `adee519f290001d251592f67e8ee84279e31ebaa`. All 154 Java files
+  matched the official historical Mozilla release ZIP, and its included
+  js.jar matched the Maven reference byte-for-byte. Historical headers
+  include Netscape Public License 1.1; review exact license terms and
+  XMLBeans closure rather than applying modern Rhino license assumptions.
+  No embedded JAR was executed or accepted as a build input.
+
+Apache's Avalon archive lists 2.0.dev-0, which is not the exact
+LogKit 2.0 coordinate; that origin remains unresolved. JRebel SDK
+remains metadata-only. The three Maven reference JAR checksums matched
+published SHA-1 data. No independently verified signature is claimed
+for these archival origins. No downgrade, runtime replacement or
+distribution of archived binaries was performed.
