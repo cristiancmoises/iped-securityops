@@ -848,3 +848,33 @@ The four optional adapters remain outstanding: AvalonLogger,
 Log4JLogger, LogKitLogger, and ServletContextCleaner. No full Commons
 Logging replacement, IPED runtime downgrade, or vulnerability remediation
 is implied by this historical qualification.
+
+### Historical Jaxen 1.0-FCS official release provenance
+
+The [original release archive](freemarker-dep-jaxen-1.0-FCS-upstream.scm)
+is listed by the upstream [SourceForge project](https://sourceforge.net/projects/jaxen/files/jaxen/1-0-FCS/)
+as released on 26 April 2002. SHA-256:
+`ceb6997465e9de4efe6b4e8f0c421c12bd115b764f9633b9c8b80b95e3b76377`.
+All 169 Java files are identical byte-for-byte to the Maven source JAR,
+SHA-256 `299a886cc05dae6c9e738a77f3c09a8e972a7b31f3480d80389e35c2e189d999`.
+The native Guix origin derivation was evaluated twice with identical output;
+no package build or runtime downgrade was performed.
+
+The original LICENSE (SHA-256
+`f3a21d0cf90e76d4b6877f3580e63846ab57754c8bb9b10bdf29584f9a38767e`)
+and all source headers retain the historical redistribution conditions,
+copyright, disclaimer, and project-name restrictions. This is not the
+same claim as applying the current release's license retroactively.
+
+The source inventory separates 157 core/DOM classes from 12 optional
+dom4j, JDOM and Electric XML adapter sources. The core/DOM source code
+references SAXPath but not those three optional adapters after comments
+are removed. The release archive contains bundled historic JARs, including
+EXML for which no separate embedded license notice was located. None of
+these JARs was executed, used as a build input or republished. Optional
+adapters remain outside a source-only native core candidate until exact
+free-source provenance and licensing are established.
+
+[Audit script](JaxenSourceAudit.py) and [result](jaxen-source-audit.json)
+record the archive/source comparison. No functional native Jaxen
+qualification or vulnerability-remediation claim is made yet.

@@ -1,0 +1,21 @@
+{
+  "byte_equal": 169,
+  "code_references": {
+    "org.saxpath": 11
+  },
+  "core_dom_files": 157,
+  "extra": [],
+  "license_files": [
+    "jaxen-1.0-FCS/LICENSE"
+  ],
+  "maven_sha256": "299a886cc05dae6c9e738a77f3c09a8e972a7b31f3480d80389e35c2e189d999",
+  "missing": [],
+  "newline_normalized_equal": 169,
+  "normalized_license_clauses": {
+    "50e53da3d7260380b8ba8756ac96dce86bb7688afbabb2428e16379f2f1f635d": 169
+  },
+  "optional_adapters": 12,
+  "source_count": 169,
+  "upstream_sha256": "ceb6997465e9de4efe6b4e8f0c421c12bd115b764f9633b9c8b80b95e3b76377",
+  "upstream_src_count": 169
+}
