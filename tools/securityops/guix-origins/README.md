@@ -638,3 +638,35 @@ excluded JMagick entirely. This qualifies the bounded six-module pure
 Java path; native JNI functionality, exact Maven provenance and full
 Guix/IPED integration are separate pending gates. No runtime downgrade
 or feature removal is authorized.
+
+### jsoup 1.13.1 and FreeMarker 2.3.30 reference origins (2026-12-30)
+
+The exact historical Maven artifacts were located in the preserved offline
+test cache. These are reference dependencies only, not proposed current
+secure production versions.
+
+The [jsoup source origin](jsoup.scm) fixes the upstream annotated tag
+`jsoup-1.13.1` (tag object `66a943b971ffb7c0cd8efbba5195a25cf5028893`,
+peeled commit `dcf3c8ba5a0963260999f463ee80b6a787928bb9`), archive SHA-256
+`6a779f68f676fd3805842f7b31feec420adc3dd0d299486566e58a2cb0d71e8a`.
+MIT license retained. Two JDK 17.0.21.1 compilations using `--release 7`
+produced identical manifests of 249 classes. All 244 cached JAR classes
+matched the native public/protected javap signatures; the five additional
+classes are example programs, not included in the cached release.
+The binary JAR SHA-256 is
+`e2b99c0d2fa39f69f27efb1c0016390713feb2f2e02d8ea7f1c36b780271598a`.
+Each build passed 177 selected upstream JUnit 4.12 tests for tokenization,
+selectors, elements, entities and cleaning, without network calls or
+test-file removal. Full upstream integration and security tests and
+actual IPED integration remain pending; no binary replacement was made.
+
+The [FreeMarker source origin](freemarker.scm) fixes the Apache archive
+SHA-256 `81ddec2da274a8e3a211647c2c7bcf1087afb22e24e652eb178ddf05ffd8f6ad`.
+SHA-512 matches Apache's published checksum, and the detached OpenPGP
+signature verified against the official project KEYS file (signer
+`13AC2213964ABE1D1C147C0E1939A2520BAB1D90`; no independent web-of-trust
+claim). Apache-2.0 license and NOTICE retained. The source includes the
+JavaCC grammar but lacks generated parser classes, and the historical
+Ant/Ivy build requires dependency resolution and removes its generated
+temporary directories. A native no-deletion build path and the complete
+dependency closure are not yet qualified. No runtime changes were made.
